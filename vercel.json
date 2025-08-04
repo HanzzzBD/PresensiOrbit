@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "framework": null,
-  "functions": {
-    "public/index.php": {
-      "runtime": "vercel-php@0.6.0"
+  "builds": [
+    {
+      "src": "public/index.php",
+      "use": "@vercel/php"
     }
-  },
+  ],
   "routes": [
     {
       "src": "/(.*)",
@@ -27,12 +27,6 @@
     "SESSION_DRIVER": "cookie",
     "SSR_TEMP_PATH": "/tmp/ssr",
     "NODE_PATH": "node"
-  },
-  "build": {
-    "env": {
-      "APP_ENV": "production",
-      "APP_DEBUG": "false"
-    }
   }
 }
   
