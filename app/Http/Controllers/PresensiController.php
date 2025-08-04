@@ -56,52 +56,58 @@ class PresensiController extends Controller
 
     public function submit(Request $request)
     {
-        $request->validate([
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-        ]);
+        try {
+            $request->validate([
+                'latitude' => 'required|numeric',
+                'longitude' => 'required|numeric',
+            ]);
 
-        // Check if attendance is open
-        $status = PresensiStatus::first();
-        if (!$status->status) {
-            return response()->json(['success' => false, 'message' => 'Presensi belum dibuka oleh admin']);
-        }
-
-        // Check if already attended today
-        $today = now()->toDateString();
-        $existingAttendance = Presensi::where('email', Auth::guard('siswa')->user()->email)
-            ->where('date', $today)
-            ->first();
-
-        if ($existingAttendance) {
-            return response()->json(['success' => false, 'message' => 'Anda sudah melakukan presensi hari ini']);
-        }
-
-        // Check location
-        $location = Location::first();
-        if ($location) {
-            $distance = $this->calculateDistance(
-                $request->latitude,
-                $request->longitude,
-                $location->latitude,
-                $location->longitude
-            );
-
-            if ($distance > $location->radius_meter) {
-                return response()->json(['success' => false, 'message' => 'Anda berada di luar area presensi']);
+            // Check if attendance is open
+            $status = PresensiStatus::first();
+            if (!$status->status) {
+                return response()->json(['success' => false, 'message' => 'Presensi belum dibuka oleh admin']);
             }
+
+            // Check if already attended today
+            $today = now()->toDateString();
+            $existingAttendance = Presensi::where('email', Auth::guard('siswa')->user()->email)
+                ->where('date', $today)
+                ->first();
+
+            if ($existingAttendance) {
+                return response()->json(['success' => false, 'message' => 'Anda sudah melakukan presensi hari ini']);
+            }
+
+            // Check location
+            $location = Location::first();
+            if ($location) {
+                $distance = $this->calculateDistance(
+                    $request->latitude,
+                    $request->longitude,
+                    $location->latitude,
+                    $location->longitude
+                );
+
+                if ($distance > $location->radius_meter) {
+                    return response()->json(['success' => false, 'message' => 'Anda berada di luar area presensi']);
+                }
+            }
+
+            // Create attendance record
+            Presensi::create([
+                'email' => Auth::guard('siswa')->user()->email,
+                'date' => $today,
+                'kelas' => Auth::guard('siswa')->user()->kelas,
+                'time' => now()->toTimeString(),
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+            ]);
+
+            return response()->json(['success' => true, 'message' => 'Presensi berhasil disimpan']);
+        } catch (\Exception $e) {
+            \Log::error('Error submitting presensi: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat mengirim presensi: ' . $e->getMessage()]);
         }
-
-        // Create attendance record
-        Presensi::create([
-            'email' => Auth::guard('siswa')->user()->email,
-            'date' => $today,
-            'time' => now()->toTimeString(),
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-        ]);
-
-        return response()->json(['success' => true, 'message' => 'Presensi berhasil disimpan']);
     }
 
     private function calculateDistance($lat1, $lng1, $lat2, $lng2)
