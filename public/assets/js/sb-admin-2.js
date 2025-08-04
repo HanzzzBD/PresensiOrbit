@@ -9,9 +9,9 @@
     // Add smooth animation for sidebar
     if ($(".sidebar").hasClass("toggled")) {
       $('.sidebar .collapse').collapse('hide');
-      $(".sidebar").animate({width: "0"}, 300);
+      $(".sidebar").animate({width: "0"}, 200);
     } else {
-      $(".sidebar").animate({width: "14rem"}, 300);
+      $(".sidebar").animate({width: "14rem"}, 200);
     }
   });
 

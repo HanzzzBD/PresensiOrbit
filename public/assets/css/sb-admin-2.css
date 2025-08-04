@@ -10322,7 +10322,7 @@ a:focus {
 .sidebar {
   width: 6.5rem;
   min-height: 100vh;
-  transition: width 0.3s ease-in-out;
+  transition: width 0.2s ease-in-out;
 }
 
 .sidebar .nav-item {
@@ -10512,7 +10512,7 @@ a:focus {
 @media (min-width: 768px) {
   .sidebar {
     width: 14rem !important;
-    transition: width 0.3s ease-in-out;
+    transition: width 0.2s ease-in-out;
   }
   .sidebar .nav-item .collapse {
     position: relative;

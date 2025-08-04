@@ -14,7 +14,7 @@ class LocationSeeder extends Seeder
     public function run(): void
     {
         Location::create([
-            'name' => 'Kantor Orbit',
+            'name' => 'SMKN 4 Bandung',
             'latitude' => -6.2088, // Example coordinates (Jakarta)
             'longitude' => 106.8456,
             'radius_meter' => 100, // 100 meter radius
