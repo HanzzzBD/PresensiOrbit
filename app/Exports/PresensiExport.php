@@ -40,6 +40,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             'No',
             'Email Siswa',
             'Nama Lengkap',
+            'Kelas',
             'Tanggal',
             'Waktu',
             'Latitude',
@@ -57,6 +58,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         // Get student name from siswa table
         $siswa = \App\Models\siswa::where('email', $presensi->email)->first();
         $namaLengkap = $siswa ? $siswa->nama_lengkap : 'Tidak ditemukan';
+        $kelas = $siswa ? $siswa->kelas : 'Tidak ditemukan';
         
         // Calculate distance from location
         $location = \App\Models\Location::first();
@@ -80,6 +82,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $no++,
             $presensi->email,
             $namaLengkap,
+            $kelas,
             $tanggal,
             $waktu,
             $presensi->latitude,
@@ -93,7 +96,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
     public function styles(Worksheet $sheet)
     {
         // Style header row
-        $sheet->getStyle('A1:J1')->applyFromArray([
+        $sheet->getStyle('A1:K1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -109,7 +112,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         ]);
 
         // Style data rows
-        $sheet->getStyle('A2:J' . ($sheet->getHighestRow()))->applyFromArray([
+        $sheet->getStyle('A2:K' . ($sheet->getHighestRow()))->applyFromArray([
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
                 'vertical' => Alignment::VERTICAL_CENTER,
@@ -117,7 +120,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         ]);
 
         // Add borders
-        $sheet->getStyle('A1:J' . ($sheet->getHighestRow()))->applyFromArray([
+        $sheet->getStyle('A1:K' . ($sheet->getHighestRow()))->applyFromArray([
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,

@@ -74,6 +74,7 @@
                                     <tr>
                                         <th>No</th>
                                         <th>Nama Siswa</th>
+                                        <th>Kelas</th>
                                         <th>Email</th>
                                         <th>Tanggal</th>
                                         <th>Waktu</th>
@@ -87,6 +88,7 @@
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $attendance->siswa->nama_lengkap ?? 'N/A' }}</td>
+                                        <td>{{ $attendance->siswa->kelas ?? 'N/A' }}</td>
                                         <td>{{ $attendance->email }}</td>
                                         <td>{{ $attendance->date->format('d/m/Y') }}</td>
                                         <td>{{ $attendance->time }}</td>

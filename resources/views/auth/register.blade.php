@@ -88,6 +88,10 @@
                                                 id="exampleInputName" placeholder="Nama Lengkap" value="{{ old('nama_lengkap') }}">
                                         </div>
                                         <div class="form-group">
+                                            <input type="text" name="kelas" class="form-control form-control-user @error('kelas') is-invalid @enderror"
+                                                id="exampleInputKelas" placeholder="Kelas" value="{{ old('kelas') }}">
+                                        </div>
+                                        <div class="form-group">
                                             <input type="text" name="no_hp" class="form-control form-control-user @error('no_hp') is-invalid @enderror"
                                                 id="exampleInputPhone" placeholder="Nomor HP" value="{{ old('no_hp') }}">
                                         </div>

@@ -13,15 +13,15 @@ return new class extends Migration
     {
         Schema::create('presensi', function (Blueprint $table) {
             $table->id();
-            $table->string('email'); // Foreign key to siswa table
+            $table->string('email');
+            $table->string('kelas');
             $table->date('date');
             $table->time('time');
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
             $table->timestamps();
-            
             $table->foreign('email')->references('email')->on('siswa')->onDelete('cascade');
-            $table->unique(['email', 'date']); // Prevent duplicate attendance on same date
+            $table->unique(['email', 'date']);
         });
     }
 

@@ -17,7 +17,7 @@ class PresensiSeeder extends Seeder
         // Create default location (Jakarta coordinates)
         if (DB::table('locations')->count() == 0) {
             Location::create([
-                'name' => 'Gedung ORBIT',
+                'name' => 'SMKN 4 Bandung',
                 'latitude' => -6.2088,
                 'longitude' => 106.8456,
                 'radius_meter' => 100,

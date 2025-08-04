@@ -18,6 +18,7 @@ class siswa extends Authenticatable
     protected $fillable = [
         'email',
         'nama_lengkap',
+        'kelas',
         'no_hp',
         'password',
         'remember_token',

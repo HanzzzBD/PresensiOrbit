@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('siswa', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('nama_lengkap');
+            $table->string('kelas');
             $table->string('no_hp');
             $table->string('password');
             $table->string('remember_token', 100)->nullable();

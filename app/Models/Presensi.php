@@ -15,6 +15,7 @@ class Presensi extends Model
         'email',
         'date',
         'time',
+        'kelas',
         'latitude',
         'longitude',
     ];

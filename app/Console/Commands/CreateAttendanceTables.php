@@ -49,6 +49,7 @@ class CreateAttendanceTables extends Command
             Schema::create('presensi', function ($table) {
                 $table->id();
                 $table->string('email');
+                $table->string('kelas');
                 $table->date('date');
                 $table->time('time');
                 $table->decimal('latitude', 10, 8);
