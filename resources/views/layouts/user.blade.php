@@ -18,6 +18,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
+    <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
 
 </head>
 
@@ -100,9 +101,9 @@
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
                                 aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ route('profile.index') }}">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Profil Saya
+                                    Edit Profil
                                 </a>
                                 <a class="dropdown-item" href="{{ route('presensi.index') }}">
                                     <i class="fas fa-calendar-check fa-sm fa-fw mr-2 text-gray-400"></i>

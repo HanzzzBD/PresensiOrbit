@@ -16,11 +16,13 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
 {
     protected $startDate;
     protected $endDate;
+    protected $status;
 
-    public function __construct($startDate = null, $endDate = null)
+    public function __construct($startDate = null, $endDate = null, $status = null)
     {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->status = $status;
     }
 
     public function collection()
@@ -31,7 +33,78 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $query->whereBetween('date', [$this->startDate, $this->endDate]);
         }
 
-        return $query->orderBy('date', 'desc')->orderBy('time', 'desc')->get();
+        if ($this->status && $this->status !== 'belum_hadir') {
+            $query->where('status', $this->status);
+        }
+
+        $attendances = $query->orderBy('date', 'desc')->orderBy('time', 'desc')->get();
+        
+        // If no date range specified, get today's data and include all students
+        if (!$this->startDate && !$this->endDate) {
+            $today = now()->toDateString();
+            $attendances = Presensi::where('date', $today)->get();
+            
+            // Get all students
+            $allStudents = \App\Models\siswa::orderBy('nama_lengkap')->get();
+            $allStudentsWithAttendance = collect();
+            
+            foreach ($allStudents as $student) {
+                $attendance = $attendances->where('email', $student->email)->first();
+                
+                if (!$attendance) {
+                    // Student hasn't attended yet, create a placeholder
+                    $attendance = new Presensi([
+                        'email' => $student->email,
+                        'date' => $today,
+                        'kelas' => $student->kelas,
+                        'time' => null,
+                        'latitude' => null,
+                        'longitude' => null,
+                        'status' => 'belum_hadir',
+                    ]);
+                }
+                
+                $allStudentsWithAttendance->push($attendance);
+            }
+            
+            // Handle belum_hadir filter
+            if ($this->status === 'belum_hadir') {
+                return $allStudentsWithAttendance->filter(function ($attendance) {
+                    return $attendance->status === 'belum_hadir';
+                });
+            }
+            
+            return $allStudentsWithAttendance;
+        }
+
+        // Handle belum_hadir filter for date ranges
+        if ($this->status === 'belum_hadir') {
+            $today = $this->startDate ?: now()->toDateString();
+            $allStudents = \App\Models\siswa::orderBy('nama_lengkap')->get();
+            $allStudentsWithAttendance = collect();
+            
+            foreach ($allStudents as $student) {
+                $attendance = $attendances->where('email', $student->email)->first();
+                
+                if (!$attendance) {
+                    // Student hasn't attended yet, create a placeholder
+                    $attendance = new Presensi([
+                        'email' => $student->email,
+                        'date' => $today,
+                        'kelas' => $student->kelas,
+                        'time' => null,
+                        'latitude' => null,
+                        'longitude' => null,
+                        'status' => 'belum_hadir',
+                    ]);
+                    $allStudentsWithAttendance->push($attendance);
+                }
+            }
+            
+            return $allStudentsWithAttendance;
+        }
+
+        return $attendances;
     }
 
     public function headings(): array
@@ -63,7 +136,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         // Calculate distance from location
         $location = \App\Models\Location::first();
         $distance = 'N/A';
-        if ($location) {
+        if ($location && $presensi->latitude && $presensi->longitude) {
             $distance = $this->calculateDistance(
                 $presensi->latitude,
                 $presensi->longitude,
@@ -75,8 +148,16 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
 
         // Format date and time
         $tanggal = date('d/m/Y', strtotime($presensi->date));
-        $waktu = date('H:i:s', strtotime($presensi->time));
-        $waktuPresensi = date('d/m/Y H:i:s', strtotime($presensi->date . ' ' . $presensi->time));
+        $waktu = $presensi->time ? date('H:i:s', strtotime($presensi->time)) : '-';
+        $waktuPresensi = $presensi->time ? date('d/m/Y H:i:s', strtotime($presensi->date . ' ' . $presensi->time)) : '-';
+
+        // Status text
+        $statusText = match($presensi->status) {
+            'hadir' => 'Hadir',
+            'tidak_hadir' => 'Tidak Hadir',
+            'belum_hadir' => 'Belum Hadir',
+            default => 'Tidak Diketahui'
+        };
 
         return [
             $no++,
@@ -85,9 +166,9 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $kelas,
             $tanggal,
             $waktu,
-            $presensi->latitude,
-            $presensi->longitude,
-            'Hadir',
+            $presensi->latitude ?? '-',
+            $presensi->longitude ?? '-',
+            $statusText,
             $distance,
             $waktuPresensi
         ];

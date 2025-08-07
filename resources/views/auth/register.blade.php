@@ -108,9 +108,6 @@
                                         </button>
                                     </form>
                                     <hr>
-                                    <div class="text-center">
-                                        <a class="small" href="/">Sudah punya akun? Login di sini</a>
-                                    </div>
                                 </div>
                             </div>
                         </div>

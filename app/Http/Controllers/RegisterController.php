@@ -44,6 +44,13 @@ class RegisterController extends Controller
             'remember_token' => '',
         ]);
 
-        return redirect('/')->with(['success' => 'Registrasi berhasil! Silakan login dengan akun Anda.']);
+        // Redirect berdasarkan siapa yang melakukan register
+        if (auth()->guard('admin')->check()) {
+            // Jika yang register adalah admin, redirect ke dashboard admin
+            return redirect()->route('admin.dashboard')->with(['success' => 'Siswa berhasil ditambahkan!']);
+        } else {
+            // Jika yang register adalah siswa, redirect ke halaman login
+            return redirect('/')->with(['success' => 'Registrasi berhasil! Silakan login dengan akun Anda.']);
+        }
     }
 }

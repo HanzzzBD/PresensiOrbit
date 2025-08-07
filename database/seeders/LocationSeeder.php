@@ -17,7 +17,7 @@ class LocationSeeder extends Seeder
             'name' => 'SMKN 4 Bandung',
             'latitude' => -6.2088, // Example coordinates (Jakarta)
             'longitude' => 106.8456,
-            'radius_meter' => 100, // 100 meter radius
+            'radius_meter' => 25, // 100 meter radius
         ]);
     }
 }

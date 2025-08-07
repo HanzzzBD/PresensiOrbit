@@ -100,6 +100,7 @@ class PresensiController extends Controller
             'time' => now()->toTimeString(),
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
+            'status' => 'hadir',
         ]);
 
         return response()->json(['success' => true, 'message' => 'Presensi berhasil disimpan']);

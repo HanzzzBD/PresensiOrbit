@@ -50,6 +50,13 @@
             <span>Export Data</span>
         </a>
     </li>
+    <!-- Nav Item - Tambah Akun User -->
+    <li class="nav-item {{ request()->routeIs('admin.register*') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('admin.register') }}">
+            <i class="fas fa-fw fa-plus"></i>
+            <span>Tambah Anggota</span>
+        </a>
+    </li>
 
     <!-- Divider -->
     <hr class="sidebar-divider">

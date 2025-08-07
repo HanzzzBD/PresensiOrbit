@@ -9,7 +9,7 @@ class Presensi extends Model
 {
     use HasFactory;
 
-    protected $table = 'presensi';
+    protected $table = 'presensi_new';
     
     protected $fillable = [
         'email',
@@ -18,6 +18,7 @@ class Presensi extends Model
         'kelas',
         'latitude',
         'longitude',
+        'status',
     ];
 
     protected $casts = [

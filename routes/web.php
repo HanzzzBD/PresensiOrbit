@@ -6,6 +6,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -28,6 +29,10 @@ Route::middleware(['auth.siswa'])->group(function(){
     Route::get('/check-status', [PresensiController::class, 'checkStatus'])->name('presensi.check-status');
     Route::post('/check-location', [PresensiController::class, 'checkLocation'])->name('presensi.check-location');
     Route::post('/submit-presensi', [PresensiController::class, 'submit'])->name('presensi.submit');
+    
+    // Profile routes
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 // Admin Authentication Routes
@@ -39,11 +44,16 @@ Route::prefix('admin')->group(function(){
 
 // Admin routes (protected by admin authentication)
 Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
-    Route::get('/dashboard', [AdminAuthController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('admin.register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('admin.register.post');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/attendance-list', [AdminController::class, 'attendanceList'])->name('admin.attendance-list');
     Route::get('/location-settings', [AdminController::class, 'locationSettings'])->name('admin.location-settings');
     Route::post('/update-location', [AdminController::class, 'updateLocation'])->name('admin.update-location');
     Route::get('/export', [AdminController::class, 'exportPage'])->name('admin.export');
     Route::get('/export-attendance', [AdminController::class, 'exportAttendance'])->name('admin.export-attendance');
     Route::post('/toggle-status', [AdminController::class, 'toggleStatus'])->name('admin.toggle-status');
+    Route::post('/mark-tidak-hadir', [AdminController::class, 'markTidakHadir'])->name('admin.mark-tidak-hadir');
+    Route::post('/mark-hadir', [AdminController::class, 'markHadir'])->name('admin.mark-hadir');
+    Route::post('/mark-absent-as-tidak-hadir', [AdminController::class, 'markAbsentAsTidakHadir'])->name('admin.mark-absent-as-tidak-hadir');
 });

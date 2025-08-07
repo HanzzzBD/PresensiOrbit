@@ -32,6 +32,8 @@
                     <span>Presensi</span></a>
             </li>
 
+            <!-- Nav Item - Profile -->
+
             <!-- Admin Only Section -->
             @if(Auth::guard('siswa')->check() && Auth::guard('siswa')->user()->email === 'admin@orbit.com')
             <!-- Divider -->

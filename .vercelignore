@@ -13,3 +13,4 @@ README.md
 composer.lock
 package-lock.json
 yarn.lock 
+vendor
