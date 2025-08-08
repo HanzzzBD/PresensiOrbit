@@ -8,7 +8,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\RiwayatPresensiController;
 
 
 Route::middleware(['guest.siswa'])->group(function(){
@@ -33,6 +33,9 @@ Route::middleware(['auth.siswa'])->group(function(){
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    
+    // Riwayat Presensi routes
+    Route::get('/riwayat-presensi', [RiwayatPresensiController::class, 'index'])->name('riwayat-presensi.index');
 });
 
 // Admin Authentication Routes

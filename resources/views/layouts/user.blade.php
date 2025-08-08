@@ -109,7 +109,7 @@
                                     <i class="fas fa-calendar-check fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Presensi
                                 </a>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ route('riwayat-presensi.index') }}">
                                     <i class="fas fa-history fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Riwayat Presensi
                                 </a>

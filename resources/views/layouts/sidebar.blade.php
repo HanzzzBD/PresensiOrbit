@@ -31,6 +31,16 @@
                     <i class="fas fa-fw fa-calendar-check"></i>
                     <span>Presensi</span></a>
             </li>
+            <div class="sidebar-heading">
+                settings
+            </div>
+
+            <!-- Nav Item - Edit Profile -->
+            <li class="nav-item {{ request()->routeIs('profile.update') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('profile.update') }}">
+                    <i class="fas fa-fw fa-user-edit"></i>
+                    <span>Settings</span></a>
+            </li>
 
             <!-- Nav Item - Profile -->
 
