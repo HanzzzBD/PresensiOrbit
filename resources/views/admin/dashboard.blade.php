@@ -142,7 +142,6 @@
                     <div class="row">
                         <div class="col-md-6">
                             <h6>Status Presensi</h6>
-                            <p>Kontrol apakah siswa dapat melakukan presensi atau tidak</p>
                             <button id="toggleStatus" class="btn btn-{{ $status->status ? 'danger' : 'success' }} btn-lg">
                                 <i class="fas fa-{{ $status->status ? 'times' : 'check' }} mr-2"></i>
                                 {{ $status->status ? 'Tutup Presensi' : 'Buka Presensi' }}
@@ -151,13 +150,13 @@
                         </div>
                         <div class="col-md-6">
                             <h6>Pengaturan Lokasi</h6>
-                            <p>Atur lokasi dan radius presensi</p>
                             <a href="{{ route('admin.location-settings') }}" class="btn btn-info btn-lg">
                                 <i class="fas fa-cog mr-2"></i>
                                 Pengaturan Lokasi
                             </a>
                         </div>
                     </div>
+                    <!-- Mark Siswa Tidak Hadir
                     <div class="row mt-3">
                         <div class="col-md-6">
                             <h6>Mark Siswa Tidak Hadir</h6>
@@ -173,7 +172,7 @@
                                 <strong>Otomatis:</strong> Siswa yang tidak hadir akan otomatis ditandai tidak hadir saat presensi ditutup
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>

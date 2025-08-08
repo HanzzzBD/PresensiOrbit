@@ -19,7 +19,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
-
+    <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
 </head>
 
 <body class="bg-gradient-primary">
@@ -35,7 +35,9 @@
                     <div class="card-body p-0">
                         <!-- Nested Row within Card Body -->
                         <div class="row">
-                            <div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
+                            <div class="col-lg-6 d-flex align-items-center justify-content-center padding-top-100">
+                                <img src="{{ asset('assets/img/Logo_ORBIT.png') }}" class="img-fluid" style="width: 50%; padding-top: 20px;">
+                            </div>
                             <div class="col-lg-6">
                                 <div class="p-5">
                                     <div class="text-center">
@@ -108,6 +110,9 @@
                                         </button>
                                     </form>
                                     <hr>
+                                    <div class="text-center">
+                                            <a class="small" href="{{ route('admin.dashboard') }}">Kembali ke Dashboard</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>

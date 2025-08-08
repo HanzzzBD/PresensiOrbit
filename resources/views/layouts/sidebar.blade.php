@@ -13,7 +13,7 @@
             <!-- Nav Item - Dashboard -->
             <li class="nav-item {{ request()->routeIs('index') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('index') }}">
-                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <i class="fas fa-fw fa-home"></i>
                     <span>Dashboard</span></a>
             </li>
 
