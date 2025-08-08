@@ -1,20 +1,13 @@
 {
   "version": 2,
-  "functions": {
-    "public/index.php": {
-      "runtime": "vercel-php@0.6.0"
-    }
-  },
-  "routes": [
-    {
-      "src": "/img/(.*)",
-      "dest": "public/assets/img/"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "public/index.php"
-    }
-  ],
+    "builds": [
+      { "src": "public/index.php", "use": "@vercel/php" },
+      { "src": "public/**", "use": "@vercel/static" }
+    ],
+    "routes": [
+      { "src": "/(.*)", "dest": "public/index.php" }
+    ],
+  
   "env": {
     "APP_ENV": "production",
     "APP_DEBUG": "false",
