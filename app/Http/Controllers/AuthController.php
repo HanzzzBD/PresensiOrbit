@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Redirect;
 class AuthController extends Controller
 {
     public function proseslogin(Request $request){
-        if(Auth::guard('siswa')->attempt(['email' => $request ->email, 'password' => $request ->password])) {
+        $remember = $request->boolean('remember');
+        if(Auth::guard('siswa')->attempt(['email' => $request->email, 'password' => $request->password], $remember)) {
             return redirect('/dashboard');
         }
         else{

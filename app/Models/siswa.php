@@ -22,6 +22,7 @@ class siswa extends Authenticatable
         'no_hp',
         'password',
         'remember_token',
+        'avatar',
     ];
 
 
@@ -37,18 +38,10 @@ class siswa extends Authenticatable
         ];
     }
 
-    public function getRememberToken()
-    {
-        return null;
-    }
+    // Use default remember token behavior from Authenticatable
 
-    public function setRememberToken($value)
+    public function presensi()
     {
-        // Do nothing
-    }
-
-    public function getRememberTokenName()
-    {
-        return 'remember_token';
+        return $this->hasMany(Presensi::class, 'email', 'email');
     }
 }

@@ -21,8 +21,9 @@ class AdminAuthController extends Controller
         ]);
 
         $credentials = $request->only('username', 'password');
+        $remember = $request->boolean('remember');
 
-        if (Auth::guard('admin')->attempt($credentials)) {
+        if (Auth::guard('admin')->attempt($credentials, $remember)) {
             $admin = Auth::guard('admin')->user();
             
             if (!$admin->is_active) {

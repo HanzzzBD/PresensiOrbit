@@ -50,11 +50,57 @@
             <span>Export Data</span>
         </a>
     </li>
+
+    <!-- Nav Item - Ringkasan Presensi Siswa -->
+    <li class="nav-item {{ request()->routeIs('admin.student-attendance-summary*') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('admin.student-attendance-summary') }}">
+            <i class="fas fa-fw fa-chart-bar"></i>
+            <span>Ringkasan Presensi Siswa</span>
+        </a>
+    </li>
+
+    <!-- Nav Item - Reset Presensi 
+    <li class="nav-item">
+        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReset" aria-expanded="false" aria-controls="collapseReset">
+            <i class="fas fa-fw fa-undo"></i>
+            <span>Reset Presensi</span>
+        </a>
+        <div id="collapseReset" class="collapse" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <form method="POST" action="{{ route('admin.reset.day', ['action' => 'belum_hadir']) }}" class="collapse-item">
+                    @csrf
+                    <input type="hidden" name="start_date" value="{{ request('start_date', now()->toDateString()) }}">
+                    <input type="hidden" name="end_date" value="{{ request('end_date', now()->toDateString()) }}">
+                    <button type="submit" class="btn btn-link p-0">Reset Hari</button>
+                </form>
+                <form method="POST" action="{{ route('admin.reset.week', ['action' => 'belum_hadir']) }}" class="collapse-item">
+                    @csrf
+                    <input type="hidden" name="start_date" value="{{ \Carbon\Carbon::parse(request('start_date', now()->toDateString()))->startOfWeek(\Carbon\Carbon::THURSDAY)->toDateString() }}">
+                    <input type="hidden" name="end_date" value="{{ \Carbon\Carbon::parse(request('end_date', now()->toDateString()))->endOfWeek(\Carbon\Carbon::WEDNESDAY)->toDateString() }}">
+                    <button type="submit" class="btn btn-link p-0">Reset Minggu</button>
+                </form>
+            </div>
+        </div>
+    </li>
+--> <hr class="sidebar-divider">
+ 
+    <div class="sidebar-heading">
+        Manajemen Akun
+    </div>
+
     <!-- Nav Item - Tambah Akun User -->
     <li class="nav-item {{ request()->routeIs('admin.register*') ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('admin.register') }}">
             <i class="fas fa-fw fa-plus"></i>
             <span>Tambah Anggota</span>
+        </a>
+    </li>
+
+    <!-- Nav Item - Manajemen Siswa -->
+    <li class="nav-item {{ request()->routeIs('admin.students*') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('admin.students') }}">
+            <i class="fas fa-fw fa-user-times"></i>
+            <span>Hapus Siswa</span>
         </a>
     </li>
 

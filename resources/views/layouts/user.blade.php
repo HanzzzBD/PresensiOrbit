@@ -18,6 +18,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
     <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
 
 </head>
@@ -41,7 +42,7 @@
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
 
                     <!-- Sidebar Toggle (Topbar) -->
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                    <button id="sidebarToggleTop" class="btn btn-link d-lg-none rounded-circle mr-3">
                         <i class="fa fa-bars"></i>
                     </button>
 
@@ -95,8 +96,8 @@
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::guard('siswa')->user()->nama_lengkap ?? 'Siswa' }}</span>
-                                <img class="img-profile rounded-circle"
-                                    src="assets/img/undraw_profile.svg">
+                                @php($u = Auth::guard('siswa')->user())
+                                <img class="img-profile rounded-circle" src="{{ $u && $u->avatar ? asset('storage/'.$u->avatar) : asset('assets/img/undraw_profile.svg') }}">
                             </a>
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
@@ -125,6 +126,11 @@
 
                 </nav>
                 <!-- End of Topbar -->
+
+                <!-- Floating mobile toggle for when the navbar is off-screen -->
+                <button id="sidebarToggleTopFloat" class="mobile-sidebar-toggle d-lg-none">
+                    <i class="fa fa-bars"></i>
+                </button>
 
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
@@ -191,6 +197,8 @@
     <!-- Page level custom scripts -->
     <script src="{{ asset('assets/js/demo/chart-area-demo.js') }}"></script>
     <script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
+
+    @stack('scripts')
 
 </body>
 

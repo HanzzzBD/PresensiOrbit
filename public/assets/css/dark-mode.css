@@ -1,0 +1,73 @@
+/* Dark mode overrides for Admin Panel */
+
+/* Base */
+body.dark-mode {
+  background-color: #0f1115;
+  color: #e6e6e6;
+}
+
+/* Sidebar */
+body.dark-mode .sidebar {
+  background: linear-gradient(180deg, #0a0c10 10%, #131722 100%);
+}
+body.dark-mode .sidebar .nav-item .nav-link,
+body.dark-mode .sidebar .sidebar-brand {
+  color: #e6e6e6;
+}
+body.dark-mode .sidebar .nav-item.active .nav-link,
+body.dark-mode .sidebar .nav-item .nav-link:hover {
+  color: #fff;
+}
+
+/* Cards and surfaces */
+body.dark-mode .card,
+body.dark-mode .dropdown-menu,
+body.dark-mode .modal-content,
+body.dark-mode .list-group-item {
+  background-color: #161a23;
+  color: #e6e6e6;
+  border-color: #2a3142;
+}
+
+/* Tables */
+body.dark-mode table.table,
+body.dark-mode .table thead th,
+body.dark-mode .table td,
+body.dark-mode .table th {
+  color: #e6e6e6;
+  border-color: #2a3142 !important;
+}
+body.dark-mode .table thead th {
+  background-color: #1b2030;
+}
+
+/* Navbar */
+body.dark-mode .navbar.bg-white {
+  background-color: #121622 !important;
+}
+body.dark-mode .navbar .text-gray-600 {
+  color: #d0d3d7 !important;
+}
+
+/* Forms */
+body.dark-mode .form-control,
+body.dark-mode .custom-select {
+  background-color: #121622;
+  color: #e6e6e6;
+  border-color: #2a3142;
+}
+body.dark-mode .form-control::placeholder { color: #96a0b5; }
+
+/* Buttons */
+body.dark-mode .btn-outline-secondary { border-color: #3b445a; color: #cfd3da; }
+body.dark-mode .btn-outline-secondary:hover { background-color: #3b445a; color: #fff; }
+
+/* Utilities */
+body.dark-mode .bg-white { background-color: #161a23 !important; }
+body.dark-mode .text-gray-800 { color: #e6e6e6 !important; }
+body.dark-mode .text-gray-600 { color: #cfd3da !important; }
+
+/* Alerts */
+body.dark-mode .alert-success { background-color: #12351f; color: #b8f0c8; border-color: #1b4d2b; }
+body.dark-mode .alert-danger { background-color: #3a1212; color: #ffbcbc; border-color: #551a1a; }
+

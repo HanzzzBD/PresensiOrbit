@@ -37,7 +37,7 @@ class PresensiController extends Controller
             return response()->json(['withinRadius' => false, 'message' => 'Lokasi presensi belum dikonfigurasi']);
         }
 
-        $distance = $this->calculateDistance(
+        $distance = self::calculateDistance(
             $request->lat,
             $request->lng,
             $location->latitude,
@@ -80,7 +80,7 @@ class PresensiController extends Controller
         // Check location
         $location = Location::first();
         if ($location) {
-            $distance = $this->calculateDistance(
+            $distance = self::calculateDistance(
                 $request->latitude,
                 $request->longitude,
                 $location->latitude,
@@ -106,7 +106,7 @@ class PresensiController extends Controller
         return response()->json(['success' => true, 'message' => 'Presensi berhasil disimpan']);
     }
 
-    private function calculateDistance($lat1, $lng1, $lat2, $lng2)
+    public static function calculateDistance($lat1, $lng1, $lat2, $lng2)
     {
         $earthRadius = 6371000; // Earth's radius in meters
 

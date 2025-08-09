@@ -8,11 +8,15 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Font;
 
-class PresensiExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class PresensiExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithColumnFormatting
 {
     protected $startDate;
     protected $endDate;
@@ -146,10 +150,43 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $distance = round($distance, 2);
         }
 
-        // Format date and time
-        $tanggal = date('d/m/Y', strtotime($presensi->date));
-        $waktu = $presensi->time ? date('H:i:s', strtotime($presensi->time)) : '-';
-        $waktuPresensi = $presensi->time ? date('d/m/Y H:i:s', strtotime($presensi->date . ' ' . $presensi->time)) : '-';
+        // Format date and time using robust parsing (handles extra spaces, different precisions, or '-')
+        $dateString = $presensi->date ? trim((string) $presensi->date) : '';
+        $timeString = $presensi->time ? trim((string) $presensi->time) : '';
+
+        $tanggalCarbon = null;
+        if ($dateString !== '' && $dateString !== '-' && $dateString !== '0000-00-00') {
+            try {
+                $tanggalCarbon = Carbon::parse($dateString);
+            } catch (\Throwable $e) {
+                $tanggalCarbon = null;
+            }
+        }
+
+        $waktuCarbon = null;
+        if ($timeString !== '' && $timeString !== '-' && strtolower($timeString) !== 'n/a') {
+            try {
+                // Try generic parse first
+                $waktuCarbon = Carbon::parse($timeString);
+            } catch (\Throwable $e) {
+                // Fallbacks for strict formats
+                foreach (['H:i:s.u', 'H:i:s', 'H:i'] as $fmt) {
+                    try {
+                        $waktuCarbon = Carbon::createFromFormat($fmt, $timeString);
+                        break;
+                    } catch (\Throwable $ignore) {}
+                }
+            }
+        }
+
+        $waktuPresensiCarbon = null;
+        if ($tanggalCarbon && $waktuCarbon) {
+            try {
+                $waktuPresensiCarbon = Carbon::parse($tanggalCarbon->toDateString().' '.$waktuCarbon->format('H:i:s'));
+            } catch (\Throwable $e) {
+                $waktuPresensiCarbon = null;
+            }
+        }
 
         // Status text
         $statusText = match($presensi->status) {
@@ -164,13 +201,23 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $presensi->email,
             $namaLengkap,
             $kelas,
-            $tanggal,
-            $waktu,
+            $tanggalCarbon ? ExcelDate::dateTimeToExcel($tanggalCarbon) : '-',
+            $waktuCarbon ? $waktuCarbon->format('H:i:s') : '-',
             $presensi->latitude ?? '-',
             $presensi->longitude ?? '-',
             $statusText,
             $distance,
-            $waktuPresensi
+            $waktuPresensiCarbon ? ExcelDate::dateTimeToExcel($waktuPresensiCarbon) : '-'
+        ];
+    }
+
+    public function columnFormats(): array
+    {
+        // Force Indonesian locale in Excel with [$-421]
+        return [
+            'E' => "[$-421] dd mmmm yyyy",         // Tanggal
+            // F: Waktu is rendered as text 'HH:mm:ss' directly in map
+            'K' => "[$-421] dd mmmm yyyy hh:mm:ss", // Waktu Presensi
         ];
     }
 

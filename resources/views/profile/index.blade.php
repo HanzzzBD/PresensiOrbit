@@ -39,9 +39,30 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('profile.update') }}">
+                    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        <div class="form-group">
+                            <label>Foto Profil</label>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="avatar-uploader mr-3">
+                                    <img id="avatarPreview" src="{{ $user->avatar ? asset('storage/'.$user->avatar) : asset('assets/img/undraw_profile.svg') }}" class="avatar-img" alt="Avatar">
+                                    <button type="button" id="btnPickAvatar" class="avatar-btn"><i class="fas fa-camera"></i></button>
+                                </div>
+                                <div>
+                                    <input type="file" name="avatar" id="avatar" accept="image/*" class="d-none @error('avatar') is-invalid @enderror">
+                                    <div class="btn-group mb-2" role="group">
+                                        <button type="button" id="btnChangeAvatar" class="btn btn-primary btn-sm"><i class="fas fa-upload mr-1"></i>Ubah Foto</button>
+                                        <button type="button" id="btnRemoveAvatar" class="btn btn-outline-danger btn-sm" {{ $user->avatar ? '' : 'disabled' }}><i class="fas fa-trash mr-1"></i>Hapus</button>
+                                    </div>
+                                    <input type="hidden" name="remove_avatar" id="remove_avatar" value="0">
+                                    @error('avatar')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                    <small class="text-muted d-block">PNG/JPG/WEBP, maks 2MB</small>
+                                </div>
+                            </div>
+                        </div>
                         
                         <div class="form-group">
                             <label for="email">Email</label>
@@ -88,6 +109,55 @@
                             </a>
                         </div>
                     </form>
+                    @push('scripts')
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function(){
+                            var input = document.getElementById('avatar');
+                            var preview = document.getElementById('avatarPreview');
+                            var hiddenRemove = document.getElementById('remove_avatar');
+                            var btnChange = document.getElementById('btnChangeAvatar');
+                            var btnPick = document.getElementById('btnPickAvatar');
+                            var btnRemove = document.getElementById('btnRemoveAvatar');
+                            var defaultAvatar = "{{ asset('assets/img/undraw_profile.svg') }}";
+                            var currentAvatar = "{{ $user->avatar ? asset('storage/'.$user->avatar) : asset('assets/img/undraw_profile.svg') }}";
+
+                            function triggerPicker(){ input && input.click(); }
+                            if(btnChange) btnChange.addEventListener('click', triggerPicker);
+                            if(btnPick) btnPick.addEventListener('click', triggerPicker);
+
+                            if(input){
+                                input.addEventListener('change', function(){
+                                    const file = this.files && this.files[0];
+                                    if(file){
+                                        const url = URL.createObjectURL(file);
+                                        preview.src = url;
+                                        hiddenRemove.value = '0';
+                                        if(btnRemove) btnRemove.classList.remove('active');
+                                        if(btnRemove) btnRemove.disabled = false;
+                                    }
+                                });
+                            }
+
+                            if(btnRemove){
+                                btnRemove.addEventListener('click', function(){
+                                    var isActive = this.classList.contains('active');
+                                    if(!isActive){
+                                        preview.src = defaultAvatar;
+                                        hiddenRemove.value = '1';
+                                        if(input) input.value = '';
+                                        this.classList.add('active');
+                                        this.innerHTML = '<i class="fas fa-undo mr-1"></i>Batal Hapus';
+                                    } else {
+                                        preview.src = currentAvatar;
+                                        hiddenRemove.value = '0';
+                                        this.classList.remove('active');
+                                        this.innerHTML = '<i class="fas fa-trash mr-1"></i>Hapus';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+                    @endpush
                 </div>
             </div>
         </div>

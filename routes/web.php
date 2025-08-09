@@ -59,4 +59,11 @@ Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     Route::post('/mark-tidak-hadir', [AdminController::class, 'markTidakHadir'])->name('admin.mark-tidak-hadir');
     Route::post('/mark-hadir', [AdminController::class, 'markHadir'])->name('admin.mark-hadir');
     Route::post('/mark-absent-as-tidak-hadir', [AdminController::class, 'markAbsentAsTidakHadir'])->name('admin.mark-absent-as-tidak-hadir');
+    Route::get('/student-attendance-summary', [AdminController::class, 'studentAttendanceSummary'])->name('admin.student-attendance-summary');
+    // Student management
+    Route::get('/students', [AdminController::class, 'students'])->name('admin.students');
+    Route::post('/students/delete', [AdminController::class, 'deleteStudent'])->name('admin.students.delete');
+    // Reset presensi (admin)
+    Route::post('/reset/day/{action}', [AdminController::class, 'resetPresensiDay'])->name('admin.reset.day');
+    Route::post('/reset/week/{action}', [AdminController::class, 'resetPresensiWeek'])->name('admin.reset.week');
 });

@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Redirect;
 
 class AdminController extends Controller
 {
@@ -328,5 +331,239 @@ class AdminController extends Controller
             'success' => true,
             'message' => "Berhasil menandai {$markedCount} siswa sebagai tidak hadir untuk tanggal {$date}"
         ]);
+    }
+
+    public function studentAttendanceSummary(Request $request)
+    {
+        $query = siswa::with(['presensi' => function($q) use ($request) {
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate = $request->get('end_date', now()->toDateString());
+            $q->whereBetween('date', [$startDate, $endDate]);
+        }]);
+
+        // Filter by student name
+        if ($request->filled('search')) {
+            $query->where('nama_lengkap', 'like', '%' . $request->search . '%');
+        }
+
+        // Filter by class
+        if ($request->filled('kelas')) {
+            $query->where('kelas', $request->kelas);
+        }
+
+        $students = $query->orderBy('nama_lengkap')->get();
+
+        // Calculate attendance statistics for each student
+        $studentsWithStats = $students->map(function ($student) use ($request) {
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate = $request->get('end_date', now()->toDateString());
+            
+            // Calendar weeks in range (unchanged display)
+            $start = \Carbon\Carbon::parse($startDate)->startOfWeek(\Carbon\Carbon::THURSDAY);
+            $end = \Carbon\Carbon::parse($endDate)->endOfWeek(\Carbon\Carbon::WEDNESDAY);
+            $totalWeeks = $start->diffInWeeks($end) + 1;
+
+            // Daily counts (kept for columns)
+            $totalDays = \Carbon\Carbon::parse($startDate)->diffInDays(\Carbon\Carbon::parse($endDate)) + 1;
+            
+            $hadirCount = $student->presensi->where('status', 'hadir')->count();
+            $tidakHadirCount = $student->presensi->where('status', 'tidak_hadir')->count();
+            $belumHadirCount = $totalDays - $hadirCount - $tidakHadirCount;
+            
+            // Weekly percentage: only weeks that have any record (hadir/tidak_hadir)
+            // Convert to base collections/arrays to avoid Eloquent collection merge expecting models
+            $weeksPresent = $student->presensi
+                ->where('status', 'hadir')
+                ->map(function ($p) { return \Carbon\Carbon::parse($p->date)->format('o-W'); })
+                ->unique()
+                ->values()
+                ->all();
+
+            $weeksAbsent = $student->presensi
+                ->where('status', 'tidak_hadir')
+                ->map(function ($p) { return \Carbon\Carbon::parse($p->date)->format('o-W'); })
+                ->unique()
+                ->values()
+                ->all();
+
+            $weeksWithAnyRecord = count(array_unique(array_merge($weeksPresent, $weeksAbsent)));
+
+            $attendancePercentage = $weeksWithAnyRecord > 0 ? (int) round((count($weeksPresent) / $weeksWithAnyRecord) * 100) : 0;
+            
+            return [
+                'student' => $student,
+                'total_weeks' => (int) $totalWeeks,
+                'hadir_count' => $hadirCount,
+                'tidak_hadir_count' => $tidakHadirCount,
+                'belum_hadir_count' => $belumHadirCount,
+                'attendance_percentage' => $attendancePercentage
+            ];
+        });
+
+        // Get unique classes for filter
+        $classes = siswa::distinct()->pluck('kelas')->sort();
+
+        return view('admin.student-attendance-summary', compact('studentsWithStats', 'classes'));
+    }
+
+    public function students(Request $request)
+    {
+        $query = siswa::query();
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%$search%")
+                  ->orWhere('email', 'like', "%$search%")
+                  ->orWhere('kelas', 'like', "%$search%");
+            });
+        }
+        $students = $query->orderBy('nama_lengkap')->paginate(20);
+        return view('admin.students', compact('students'));
+    }
+
+    public function deleteStudent(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:siswa,email',
+        ]);
+
+        siswa::where('email', $request->email)->delete();
+
+        return redirect()->back()->with('success', 'Siswa berhasil dihapus');
+    }
+
+    /**
+     * Reset presensi for a specific day based on action.
+     * Action: 'hadir' | 'tidak_hadir' | 'belum_hadir'
+     * Optional query param: date=YYYY-MM-DD (defaults to today)
+     */
+    public function resetPresensiDay(string $action, Request $request)
+    {
+        $allowedActions = ['hadir', 'tidak_hadir', 'belum_hadir'];
+        if (!in_array($action, $allowedActions, true)) {
+            return redirect()->back()->with('error', 'Aksi reset tidak valid');
+        }
+
+        $start = $request->get('start_date');
+        $end = $request->get('end_date');
+
+        try {
+            if ($start && $end) {
+                $startDate = Carbon::parse($start);
+                $endDate = Carbon::parse($end);
+                $this->applyResetForRange($action, $startDate, $endDate);
+                return redirect()->back()->with('success', "Reset presensi (rentang hari) berhasil ({$startDate->toDateString()} s/d {$endDate->toDateString()}): {$action}");
+            }
+
+            $date = $request->get('date', now()->toDateString());
+            $this->applyResetForRange($action, Carbon::parse($date), Carbon::parse($date));
+            return redirect()->back()->with('success', "Reset presensi hari {$date} berhasil: {$action}");
+        } catch (\Throwable $e) {
+            Log::error('Error resetPresensiDay: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mereset presensi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Reset presensi for the current week based on action.
+     * Action: 'hadir' | 'tidak_hadir' | 'belum_hadir'
+     * Week definition aligned with summary (Thu–Wed).
+     * Optional query params: start_date, end_date to override range.
+     */
+    public function resetPresensiWeek(string $action, Request $request)
+    {
+        $allowedActions = ['hadir', 'tidak_hadir', 'belum_hadir'];
+        if (!in_array($action, $allowedActions, true)) {
+            return redirect()->back()->with('error', 'Aksi reset tidak valid');
+        }
+
+        $start = $request->get('start_date');
+        $end = $request->get('end_date');
+
+        if ($start && $end) {
+            $startDate = Carbon::parse($start);
+            $endDate = Carbon::parse($end);
+        } else {
+            // Use Thursday to Wednesday week window to match reporting
+            $startDate = Carbon::now()->startOfWeek(Carbon::THURSDAY);
+            $endDate = Carbon::now()->endOfWeek(Carbon::WEDNESDAY);
+        }
+
+        try {
+            $this->applyResetForRange($action, $startDate, $endDate);
+            return redirect()->back()->with('success', "Reset presensi minggu berhasil ({$startDate->toDateString()} s/d {$endDate->toDateString()}): {$action}");
+        } catch (\Throwable $e) {
+            Log::error('Error resetPresensiWeek: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mereset presensi mingguan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Apply reset action for all students within a date range inclusive.
+     */
+    private function applyResetForRange(string $action, Carbon $startDate, Carbon $endDate): void
+    {
+        if ($action === 'belum_hadir') {
+            if ($startDate->isSameDay($endDate)) {
+                // Fill all missing for the single day so Belum Hadir becomes 0
+                $dateString = $startDate->toDateString();
+                $students = siswa::all();
+                foreach ($students as $student) {
+                    $existing = Presensi::where('email', $student->email)
+                        ->where('date', $dateString)
+                        ->first();
+                    if (!$existing) {
+                        Presensi::create([
+                            'email' => $student->email,
+                            'date' => $dateString,
+                            'kelas' => $student->kelas,
+                            'time' => null,
+                            'latitude' => null,
+                            'longitude' => null,
+                            'status' => 'tidak_hadir',
+                        ]);
+                    }
+                }
+                return;
+            }
+            // Range reset (e.g., week or custom range): delete records so total weeks with any record becomes 0
+            Presensi::whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])->delete();
+            return;
+        }
+
+        $students = siswa::all();
+
+        // Iterate dates
+        $period = CarbonPeriod::create($startDate->copy()->startOfDay(), '1 day', $endDate->copy()->startOfDay());
+
+        foreach ($period as $date) {
+            $dateString = $date->toDateString();
+            foreach ($students as $student) {
+                $existing = Presensi::where('email', $student->email)
+                    ->where('date', $dateString)
+                    ->first();
+
+                if (!$existing) {
+                    // On reset, do NOT create new records for missing dates
+                    continue;
+                }
+
+                if ($action === 'hadir') {
+                    $existing->update([
+                        'status' => 'hadir',
+                        'time' => $existing->time ?: now()->toTimeString(),
+                        'latitude' => $existing->latitude,
+                        'longitude' => $existing->longitude,
+                    ]);
+                } else { // tidak_hadir
+                    $existing->update([
+                        'status' => 'tidak_hadir',
+                        'time' => null,
+                        'latitude' => null,
+                        'longitude' => null,
+                    ]);
+                }
+            }
+        }
     }
 } 

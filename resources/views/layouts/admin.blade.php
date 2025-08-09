@@ -16,6 +16,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
     <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
 </head>
 
@@ -38,12 +39,18 @@
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
 
                     <!-- Sidebar Toggle (Topbar) -->
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                    <button id="sidebarToggleTop" class="btn btn-link d-lg-none rounded-circle mr-3">
                         <i class="fa fa-bars"></i>
                     </button>
 
                     <!-- Topbar Navbar -->
                     <ul class="navbar-nav ml-auto">
+                        <!-- Dark Mode Toggle 
+                        <li class="nav-item d-flex align-items-center mr-3">
+                            <button id="toggleDarkMode" class="btn btn-sm btn-outline-secondary" title="Toggle dark mode">
+                                <i id="darkModeIcon" class="fas fa-moon"></i>
+                            </button>
+                        </li>-->
 
                         <div class="topbar-divider d-none d-sm-block"></div>
 
@@ -53,6 +60,7 @@
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::guard('admin')->user()->name }}</span>
                                 <span class="badge badge-primary">{{ Auth::guard('admin')->user()->role }}</span>
+                                <img class="img-profile rounded-circle ml-2" style="width:32px;height:32px" src="{{ asset('assets/img/undraw_profile.svg') }}">
                             </a>
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
@@ -76,6 +84,11 @@
 
                 </nav>
                 <!-- End of Topbar -->
+
+                <!-- Floating mobile toggle for when the navbar is off-screen -->
+                <button id="sidebarToggleTopFloat" class="mobile-sidebar-toggle d-lg-none">
+                    <i class="fa fa-bars"></i>
+                </button>
 
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
@@ -115,6 +128,32 @@
 
     <!-- Custom scripts for all pages-->
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
+
+    <script>
+    (function() {
+        const STORAGE_KEY = 'theme';
+        function applyMode(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            var icon = document.getElementById('darkModeIcon');
+            if (icon) {
+                icon.classList.toggle('fa-sun', isDark);
+                icon.classList.toggle('fa-moon', !isDark);
+            }
+        }
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const saved = localStorage.getItem(STORAGE_KEY) || (prefersDark ? 'dark' : 'light');
+        applyMode(saved);
+        var btn = document.getElementById('toggleDarkMode');
+        if (btn) {
+            btn.addEventListener('click', function() {
+                const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+                localStorage.setItem(STORAGE_KEY, next);
+                applyMode(next);
+            });
+        }
+    })();
+    </script>
 
     @stack('scripts')
 

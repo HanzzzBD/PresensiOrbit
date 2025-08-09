@@ -39,7 +39,7 @@
             <li class="nav-item {{ request()->routeIs('profile.update') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('profile.update') }}">
                     <i class="fas fa-fw fa-user-edit"></i>
-                    <span>Settings</span></a>
+                    <span>Edit Profil</span></a>
             </li>
 
             <!-- Nav Item - Profile -->

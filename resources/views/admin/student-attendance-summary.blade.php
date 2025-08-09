@@ -1,0 +1,225 @@
+@extends('layouts.admin')
+
+@section('content')
+<div class="container-fluid">
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Ringkasan Presensi Siswa</h1>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filter Data</h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.student-attendance-summary') }}" class="row">
+                <div class="col-md-3">
+                    <label for="start_date">Tanggal Mulai</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                           value="{{ request('start_date', now()->startOfMonth()->toDateString()) }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="end_date">Tanggal Akhir</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                           value="{{ request('end_date', now()->toDateString()) }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="kelas">Kelas</label>
+                    <select class="form-control" id="kelas" name="kelas">
+                        <option value="">Semua Kelas</option>
+                        @foreach($classes as $class)
+                            <option value="{{ $class }}" {{ request('kelas') == $class ? 'selected' : '' }}>
+                                {{ $class }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="search">Cari Siswa</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ request('search') }}" placeholder="Nama siswa...">
+                </div>
+                <div class="col-md-2">
+                    <label>&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Filter
+                        </button>
+                        <a href="{{ route('admin.student-attendance-summary') }}" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Siswa</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $studentsWithStats->count() }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Rata-rata Kehadiran Mingguan</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ $studentsWithStats->avg('attendance_percentage') > 0 ? (int) round($studentsWithStats->avg('attendance_percentage')) : 0 }}%
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Siswa dengan Kehadiran Mingguan > 80%</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ $studentsWithStats->where('attendance_percentage', '>', 80)->count() }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-thumbs-up fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Siswa dengan Kehadiran Mingguan < 50%</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ $studentsWithStats->where('attendance_percentage', '<', 50)->count() }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Attendance Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Siswa dan Statistik Presensi</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Lengkap</th>
+                            <th>Email</th>
+                            <th>Kelas</th>
+                            
+                            <th>Hadir</th>
+                            <th>Tidak Hadir</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($studentsWithStats as $index => $studentData)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $studentData['student']->nama_lengkap }}</td>
+                                <td>{{ $studentData['student']->email }}</td>
+                                <td>{{ $studentData['student']->kelas }}</td>
+                                <!--<td>{{ (int) $studentData['total_weeks'] }}</td>-->
+                                <td>
+                                    <span class="badge badge-success">{{ $studentData['hadir_count'] }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-danger">{{ $studentData['tidak_hadir_count'] }}</span>
+                                </td><!--
+                                <td>
+                                    <span class="badge badge-warning">{{ $studentData['belum_hadir_count'] }}</span>
+                                </td>
+                                <
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar js-progress-width {{ $studentData['attendance_percentage'] >= 80 ? 'bg-success' : ($studentData['attendance_percentage'] >= 50 ? 'bg-warning' : 'bg-danger') }}" 
+                                             role="progressbar" 
+                                             data-width="{{ (int) $studentData['attendance_percentage'] }}"
+                                             aria-valuenow="{{ $studentData['attendance_percentage'] }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ (int) $studentData['attendance_percentage'] }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($studentData['attendance_percentage'] >= 80)
+                                        <span class="badge badge-success">Baik</span>
+                                    @elseif($studentData['attendance_percentage'] >= 50)
+                                        <span class="badge badge-warning">Cukup</span>
+                                    @else
+                                        <span class="badge badge-danger">Kurang</span>
+                                    @endif
+                                </td>
+                            </tr> -->
+                        @empty
+                            <tr>
+                                <td colspan="10" class="text-center">Tidak ada data siswa</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DataTables Scripts -->
+<script>
+$(document).ready(function() {
+    $('#dataTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 8, "desc" ]], // Sort by attendance percentage by default
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
+        }
+    });
+
+    // Apply width from data attribute to avoid inline CSS parsing issues
+    $('.js-progress-width').each(function(){
+        var value = parseInt($(this).attr('data-width') || '0', 10);
+        $(this).css('width', value + '%');
+    });
+});
+</script>
+@endsection 
