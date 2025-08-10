@@ -57,6 +57,7 @@
                                     </div>
                                 </div>
                             </div>
+                            
                         </div>
                     </form>
                 </div>
@@ -108,6 +109,29 @@
                         </div>
                     </form>
                 </div>
+                <!-- Summary -->
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="alert alert-info">
+                <strong>Total Siswa:</strong> {{ $paginatedAttendances->total() }} siswa
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="alert alert-success">
+                <strong>Hadir:</strong> {{ $paginatedAttendances->where('status', 'hadir')->count() }} siswa
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="alert alert-danger">
+                <strong>Tidak Hadir:</strong> {{ $paginatedAttendances->where('status', 'tidak_hadir')->count() }} siswa
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="alert alert-warning">
+                <strong>Belum Hadir:</strong> {{ $paginatedAttendances->where('status', 'belum_hadir')->count() }} siswa
             </div>
         </div>
     </div>
@@ -189,30 +213,6 @@
                         <!-- Pagination -->
                         <div class="d-flex justify-content-center mt-4">
                             {{ $paginatedAttendances->links() }}
-                        </div>
-
-                        <!-- Summary -->
-                        <div class="row mt-4">
-                            <div class="col-md-3">
-                                <div class="alert alert-info">
-                                    <strong>Total Siswa:</strong> {{ $paginatedAttendances->total() }} siswa
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="alert alert-success">
-                                    <strong>Hadir:</strong> {{ $paginatedAttendances->where('status', 'hadir')->count() }} siswa
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="alert alert-danger">
-                                    <strong>Tidak Hadir:</strong> {{ $paginatedAttendances->where('status', 'tidak_hadir')->count() }} siswa
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="alert alert-warning">
-                                    <strong>Belum Hadir:</strong> {{ $paginatedAttendances->where('status', 'belum_hadir')->count() }} siswa
-                                </div>
-                            </div>
                         </div>
                     @else
                         <div class="text-center py-4">

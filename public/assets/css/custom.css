@@ -22,6 +22,11 @@
     width: 0 !important;
     overflow: hidden;
   }
+  /* Extra guard: if only .sidebar.toggled is present, ensure it's hidden on small screens too */
+  .sidebar.toggled {
+    width: 0 !important;
+    overflow: hidden;
+  }
   body:not(.sidebar-toggled) .sidebar {
     width: 14rem !important; /* show full text when open */
   }
@@ -49,7 +54,7 @@
     position: fixed;
     top: 0.75rem;
     left: 0.75rem;
-    z-index: 1050;
+    z-index: 2100;
     width: 44px;
     height: 44px;
     border-radius: 50%;
@@ -60,6 +65,8 @@
     justify-content: center;
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
     border: none;
+    pointer-events: auto;
+    cursor: pointer;
   }
 }
 
@@ -93,4 +100,93 @@
   box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.2);
 }
 .avatar-uploader .avatar-btn:focus { outline: none; }
+
+/* Keep select height slim while still showing dropdown properly */
+.form-control-user {
+  height: auto;
+}
+select.form-control-user {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Orientation-specific tweaks for phones and tablets */
+/* Portrait phones/tablets: tighten paddings, stack DataTables controls, make tables scrollable */
+@media (orientation: portrait) and (max-width: 1199.98px) {
+  .container-fluid {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Minimize username label to save space in portrait */
+  .topbar .navbar-nav .nav-item .text-gray-600.small {
+    display: none !important;
+  }
+
+  .card .card-body {
+    padding: 1rem;
+  }
+
+  /* Stack DataTables controls for better fit */
+  .dataTables_wrapper .row {
+    display: block;
+  }
+  .dataTables_length,
+  .dataTables_filter,
+  .dataTables_info,
+  .dataTables_paginate {
+    width: 100%;
+    float: none;
+    text-align: left;
+    margin: 0.25rem 0;
+  }
+
+  /* Make wide tables horizontally scrollable */
+  table.table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Landscape phones/tablets: slightly narrower sidebar and ensure tables scroll */
+@media (orientation: landscape) and (max-width: 1199.98px) {
+  /* When sidebar is open on smaller landscape screens, make it a bit narrower */
+  body:not(.sidebar-toggled) .sidebar {
+    width: 12rem !important;
+  }
+  .sidebar .nav-item .nav-link span {
+    font-size: 0.85rem;
+  }
+
+  table.table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Very short landscape screens (e.g., phones in landscape): default to hidden sidebar */
+@media (orientation: landscape) and (max-height: 420px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+  }
+  /* Use the same toggle semantics as elsewhere */
+  body.sidebar-toggled .sidebar {
+    width: 0 !important;
+    overflow: hidden;
+  }
+  body:not(.sidebar-toggled) .sidebar {
+    width: 12rem !important;
+  }
+  #content-wrapper {
+    margin-left: 0 !important;
+  }
+}
 

@@ -197,10 +197,18 @@ function checkLocation() {
         .then(res => res.json())
         .then(data => {
             const locationElement = document.getElementById('statusLokasi');
+            // If backend sends a message about configuration, show it
+            if (!data.withinRadius && data.message && (data.radius === undefined || data.distance === undefined)) {
+                locationElement.innerHTML = `<span class="badge badge-warning">${data.message}</span>`;
+                return;
+            }
+
             if (data.withinRadius) {
-                locationElement.innerHTML = '<span class="badge badge-success">Dalam radius</span>';
+                const distanceText = typeof data.distance !== 'undefined' ? ` (${data.distance}m)` : '';
+                locationElement.innerHTML = `<span class="badge badge-success">Dalam radius${distanceText}</span>`;
             } else {
-                locationElement.innerHTML = '<span class="badge badge-danger">Di luar radius</span>';
+                const distanceText = typeof data.distance !== 'undefined' ? ` (${data.distance}m)` : '';
+                locationElement.innerHTML = `<span class="badge badge-danger">Di luar radius${distanceText}</span>`;
             }
         })
         .catch(error => {

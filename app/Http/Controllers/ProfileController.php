@@ -26,12 +26,14 @@ class ProfileController extends Controller
             'nama_lengkap' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
             'no_hp' => 'required|string|max:15',
+            'gender' => 'nullable|in:male,female',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'remove_avatar' => 'nullable|boolean',
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
             'kelas.required' => 'Kelas wajib diisi',
             'no_hp.required' => 'Nomor HP wajib diisi',
+            'gender.in' => 'Gender harus male atau female',
             'avatar.image' => 'File foto harus berupa gambar',
             'avatar.mimes' => 'Format yang didukung: jpeg, png, jpg, webp',
             'avatar.max' => 'Ukuran foto maksimal 2MB',
@@ -42,6 +44,7 @@ class ProfileController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'kelas' => $request->kelas,
             'no_hp' => $request->no_hp,
+            'gender' => $request->gender,
         ];
 
         // Handle avatar upload if provided

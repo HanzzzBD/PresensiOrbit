@@ -97,7 +97,8 @@
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::guard('siswa')->user()->nama_lengkap ?? 'Siswa' }}</span>
                                 @php($u = Auth::guard('siswa')->user())
-                                <img class="img-profile rounded-circle" src="{{ $u && $u->avatar ? asset('storage/'.$u->avatar) : asset('assets/img/undraw_profile.svg') }}">
+                                @php($defaultAvatar = ($u && $u->gender === 'female') ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg'))
+                                <img class="img-profile rounded-circle" src="{{ $u && $u->avatar ? asset('storage/'.$u->avatar) : $defaultAvatar }}">
                             </a>
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
@@ -197,6 +198,28 @@
     <!-- Page level custom scripts -->
     <script src="{{ asset('assets/js/demo/chart-area-demo.js') }}"></script>
     <script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
+
+    <!-- Auto-manage sidebar on small screens and orientation changes -->
+    <script>
+    (function() {
+        function applySidebarAutoState() {
+            var isSmall = window.innerWidth < 992 || (window.innerHeight <= 420 && window.innerWidth <= 992);
+            document.body.classList.toggle('sidebar-toggled', isSmall);
+        }
+        // Initial apply and on changes
+        applySidebarAutoState();
+        window.addEventListener('resize', applySidebarAutoState);
+        window.addEventListener('orientationchange', applySidebarAutoState);
+
+        // Floating button to toggle sidebar
+        var floatBtn = document.getElementById('sidebarToggleTopFloat');
+        if (floatBtn) {
+            floatBtn.addEventListener('click', function() {
+                document.body.classList.toggle('sidebar-toggled');
+            });
+        }
+    })();
+    </script>
 
     @stack('scripts')
 

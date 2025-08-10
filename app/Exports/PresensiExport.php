@@ -201,13 +201,13 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $presensi->email,
             $namaLengkap,
             $kelas,
-            $tanggalCarbon ? ExcelDate::dateTimeToExcel($tanggalCarbon) : '-',
-            $waktuCarbon ? $waktuCarbon->format('H:i:s') : '-',
+            $tanggalCarbon ? ExcelDate::dateTimeToExcel($tanggalCarbon) : null,
+            $waktuCarbon ? ExcelDate::dateTimeToExcel($waktuCarbon) : null,
             $presensi->latitude ?? '-',
             $presensi->longitude ?? '-',
             $statusText,
             $distance,
-            $waktuPresensiCarbon ? ExcelDate::dateTimeToExcel($waktuPresensiCarbon) : '-'
+            $waktuPresensiCarbon ? ExcelDate::dateTimeToExcel($waktuPresensiCarbon) : null
         ];
     }
 
@@ -215,9 +215,9 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
     {
         // Force Indonesian locale in Excel with [$-421]
         return [
-            'E' => "[$-421] dd mmmm yyyy",         // Tanggal
-            // F: Waktu is rendered as text 'HH:mm:ss' directly in map
-            'K' => "[$-421] dd mmmm yyyy hh:mm:ss", // Waktu Presensi
+            'E' => "[$-421] dd mmmm yyyy",                 // Tanggal
+            'F' => "hh:mm:ss \"WIB\"",                   // Jam Presensi + label WIB
+            'K' => "[$-421] dd mmmm yyyy hh:mm:ss \"WIB\"", // Waktu Presensi lengkap + label WIB
         ];
     }
 

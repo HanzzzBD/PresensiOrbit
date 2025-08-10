@@ -1,9 +1,12 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Manajemen Siswa</h1>
-</div>
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Manajemen Siswa</h1>
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
+        </a>
+    </div>
 
 @if(session('success'))
     <div class="alert alert-success">{{ session('success') }}</div>

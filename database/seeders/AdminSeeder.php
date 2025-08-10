@@ -36,10 +36,10 @@ class AdminSeeder extends Seeder
             ]
         );
         Admin::updateOrCreate(
-            ['email' => 'hadrianrangga8@gmail.com'],
+            ['email' => 'ihsan@gmail.com'],
             [
-                'name' => 'Hadrian Rangga Ardiantara',
-                'username' => 'ledwinevalchein',
+                'name' => 'Ihsan',
+                'username' => 'ihsan',
                 'password' => Hash::make('ORBIT_4_Presensi'),
                 'role' => 'super_admin',
                 'is_active' => true,

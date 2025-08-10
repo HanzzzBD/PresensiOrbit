@@ -98,6 +98,14 @@
                                                 id="exampleInputPhone" placeholder="Nomor HP" value="{{ old('no_hp') }}">
                                         </div>
                                         <div class="form-group">
+                                            <select id="exampleInputGender" name="gender" class="form-control form-control-user @error('gender') is-invalid @enderror">
+                                                <option value="" disabled {{ old('gender') ? '' : 'selected' }}>Pilih Gender (opsional)</option>
+                                                <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>Laki-laki</option>
+                                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Perempuan</option>
+                                            </select>
+                                            <small id="genderSelectedHint" class="form-text text-muted mt-1" style="display:none;">Gender dipilih: <strong id="genderSelectedLabel"></strong></small>
+                                        </div>
+                                        <div class="form-group">
                                             <input type="password" name="password" class="form-control form-control-user @error('password') is-invalid @enderror"
                                                 id="exampleInputPassword" placeholder="Password">
                                         </div>
@@ -134,6 +142,26 @@
 
     <!-- Custom scripts for all pages-->
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
+
+    <script>
+    (function(){
+        var sel = document.getElementById('exampleInputGender');
+        var hint = document.getElementById('genderSelectedHint');
+        var label = document.getElementById('genderSelectedLabel');
+        function render(){
+            if(!sel) return;
+            var val = sel.value || '';
+            var text = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '';
+            if(val){
+                if(label) label.textContent = text;
+                if(hint) hint.style.display = '';
+            } else {
+                if(hint) hint.style.display = 'none';
+            }
+        }
+        if(sel){ sel.addEventListener('change', render); render(); }
+    })();
+    </script>
 
 </body>
 

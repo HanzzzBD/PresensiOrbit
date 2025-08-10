@@ -21,6 +21,7 @@ class RegisterController extends Controller
             'nama_lengkap' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
             'no_hp' => 'required|string|max:15',
+            'gender' => 'nullable|in:male,female',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'email.required' => 'Email wajib diisi',
@@ -29,6 +30,7 @@ class RegisterController extends Controller
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
             'kelas.required' => 'Kelas wajib diisi',
             'no_hp.required' => 'Nomor HP wajib diisi',
+            'gender.in' => 'Gender harus male atau female',
             'password.required' => 'Password wajib diisi',
             'password.min' => 'Password minimal 6 karakter',
             'password.confirmed' => 'Konfirmasi password tidak cocok',
@@ -40,6 +42,7 @@ class RegisterController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'kelas' => $request->kelas,
             'no_hp' => $request->no_hp,
+            'gender' => $request->gender,
             'password' => Hash::make($request->password),
             'remember_token' => '',
         ]);

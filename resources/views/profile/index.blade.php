@@ -46,7 +46,10 @@
                             <label>Foto Profil</label>
                             <div class="d-flex align-items-center mb-2">
                                 <div class="avatar-uploader mr-3">
-                                    <img id="avatarPreview" src="{{ $user->avatar ? asset('storage/'.$user->avatar) : asset('assets/img/undraw_profile.svg') }}" class="avatar-img" alt="Avatar">
+                                    @php
+                                        $defaultAvatar = $user->gender === 'female' ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg');
+                                    @endphp
+                                    <img id="avatarPreview" src="{{ $user->avatar ? asset('storage/'.$user->avatar) : $defaultAvatar }}" class="avatar-img" alt="Avatar">
                                     <button type="button" id="btnPickAvatar" class="avatar-btn"><i class="fas fa-camera"></i></button>
                                 </div>
                                 <div>
@@ -101,6 +104,19 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" class="form-control @error('gender') is-invalid @enderror">
+                                <option value="" {{ old('gender', $user->gender) === null ? 'selected' : '' }}>Pilih Gender (opsional)</option>
+                                <option value="male" {{ old('gender', $user->gender) === 'male' ? 'selected' : '' }}>Laki-laki</option>
+                                <option value="female" {{ old('gender', $user->gender) === 'female' ? 'selected' : '' }}>Perempuan</option>
+                            </select>
+                            <small id="genderSelectedHint" class="form-text text-muted" style="display:none;">Gender dipilih: <strong id="genderSelectedLabel"></strong></small>
+                            @error('gender')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> Simpan Perubahan
                             </button>
@@ -118,8 +134,8 @@
                             var btnChange = document.getElementById('btnChangeAvatar');
                             var btnPick = document.getElementById('btnPickAvatar');
                             var btnRemove = document.getElementById('btnRemoveAvatar');
-                            var defaultAvatar = "{{ asset('assets/img/undraw_profile.svg') }}";
-                            var currentAvatar = "{{ $user->avatar ? asset('storage/'.$user->avatar) : asset('assets/img/undraw_profile.svg') }}";
+                            var defaultAvatar = "{{ $defaultAvatar }}";
+                            var currentAvatar = "{{ $user->avatar ? asset('storage/'.$user->avatar) : $defaultAvatar }}";
 
                             function triggerPicker(){ input && input.click(); }
                             if(btnChange) btnChange.addEventListener('click', triggerPicker);
@@ -155,6 +171,23 @@
                                     }
                                 });
                             }
+
+                            // Render selected gender hint
+                            var selGender = document.getElementById('gender');
+                            var hint = document.getElementById('genderSelectedHint');
+                            var label = document.getElementById('genderSelectedLabel');
+                            function renderGender(){
+                                if(!selGender) return;
+                                var val = selGender.value || '';
+                                var text = selGender.options && selGender.selectedIndex >= 0 ? selGender.options[selGender.selectedIndex].text : '';
+                                if(val){
+                                    if(label) label.textContent = text;
+                                    if(hint) hint.style.display = '';
+                                } else {
+                                    if(hint) hint.style.display = 'none';
+                                }
+                            }
+                            if(selGender){ selGender.addEventListener('change', renderGender); renderGender(); }
                         });
                     </script>
                     @endpush

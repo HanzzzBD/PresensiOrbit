@@ -200,7 +200,7 @@
                             </a>
                         </div>
                         <div class="col-md-4">
-                            <a href="#" class="btn btn-warning btn-block">
+                            <a href="{{ route('admin.student-attendance-summary') }}" class="btn btn-warning btn-block">
                                 <i class="fas fa-chart-bar mr-2"></i>
                                 Laporan Presensi
                             </a>

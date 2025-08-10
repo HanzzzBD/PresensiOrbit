@@ -4,8 +4,8 @@
 <div class="container-fluid">
     <!-- Page Heading -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Export Data Presensi</h1>
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btn-sm">
+        <h1 class="h3 mb-0 text-gray-800">Export Presensi</h1>
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
         </a>
     </div>
@@ -173,12 +173,12 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Set default end date to today if not set
     if (!document.getElementById('end_date').value) {
-        document.getElementById('end_date').value = '{{ date('Y-m-d') }}';
+        document.getElementById('end_date').value = "{{ date('Y-m-d') }}";
     }
     
     // Set default start date to 7 days ago if not set
     if (!document.getElementById('start_date').value) {
-        document.getElementById('start_date').value = '{{ date('Y-m-d', strtotime('-7 days')) }}';
+        document.getElementById('start_date').value = "{{ date('Y-m-d', strtotime('-7 days')) }}";
     }
     
     // Validate date range

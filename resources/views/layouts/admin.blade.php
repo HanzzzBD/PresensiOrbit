@@ -155,6 +155,8 @@
     })();
     </script>
 
+    <!-- Rely on sb-admin-2 script to handle all sidebar toggles (including #sidebarToggleTopFloat) -->
+
     @stack('scripts')
 
 </body>
