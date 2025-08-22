@@ -25,6 +25,7 @@ class ProfileController extends Controller
         $request->validate([
             'nama_lengkap' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
+            'divisi' => 'nullable|in:RPL,TKJ,MM',
             'no_hp' => 'required|string|max:15',
             'gender' => 'nullable|in:male,female',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -32,6 +33,7 @@ class ProfileController extends Controller
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
             'kelas.required' => 'Kelas wajib diisi',
+            'divisi.in' => 'Divisi harus salah satu dari: RPL, TKJ, MM',
             'no_hp.required' => 'Nomor HP wajib diisi',
             'gender.in' => 'Gender harus male atau female',
             'avatar.image' => 'File foto harus berupa gambar',
@@ -43,6 +45,7 @@ class ProfileController extends Controller
         $updateData = [
             'nama_lengkap' => $request->nama_lengkap,
             'kelas' => $request->kelas,
+            'divisi' => $request->divisi,
             'no_hp' => $request->no_hp,
             'gender' => $request->gender,
         ];

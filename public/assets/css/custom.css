@@ -190,3 +190,36 @@ select.form-control-user {
   }
 }
 
+/* Attendance page pagination/button polish */
+.pagination {
+  margin-bottom: 0;
+}
+.pagination .page-link {
+  padding: 0.35rem 0.7rem;
+}
+.card-header .btn + .btn {
+  margin-left: .5rem;
+}
+.badge {
+  font-size: 85%;
+}
+
+/* Tighten spacing on attendance page so pagination hugs the table */
+.attendance-page .card .card-body {
+  padding-bottom: 0.75rem;
+}
+.attendance-page .pagination-row {
+  margin-top: 0.5rem;
+}
+.attendance-page .table-responsive {
+  margin-bottom: 0.25rem;
+}
+.attendance-page table tbody {
+  margin: 0;
+  padding: 0;
+}
+/* Only adjust the pagination row alignment, not all flex rows */
+.attendance-page .pagination-row {
+  align-items: center;
+}
+

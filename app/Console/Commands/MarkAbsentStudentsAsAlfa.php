@@ -36,23 +36,21 @@ class MarkAbsentStudentsAsAlfa extends Command
         $markedCount = 0;
         
         foreach ($allStudents as $student) {
-            // Check if student already has attendance record for the date
-            $existingAttendance = Presensi::where('email', $student->email)
-                ->where('date', $date)
-                ->first();
-            
-            // If no attendance record exists, mark as alfa
-            if (!$existingAttendance) {
-                Presensi::create([
+            $created = Presensi::firstOrCreate(
+                [
                     'email' => $student->email,
                     'date' => $date,
+                ],
+                [
                     'kelas' => $student->kelas,
                     'time' => null,
                     'latitude' => null,
                     'longitude' => null,
-                    'status' => 'tidak_adir',
-                ]);
-                
+                    'status' => 'tidak_hadir',
+                ]
+            );
+
+            if ($created->wasRecentlyCreated) {
                 $markedCount++;
                 $this->line("Marked {$student->nama_lengkap} ({$student->email}) as alfa");
             }

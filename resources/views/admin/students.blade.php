@@ -40,13 +40,18 @@
                             <td>{{ $student->email }}</td>
                             <td>{{ $student->kelas }}</td>
                             <td>
-                                <form method="POST" action="{{ route('admin.students.delete') }}" onsubmit="return confirm('Yakin hapus siswa ini? Semua data presensi terkait juga akan dihapus.');">
-                                    @csrf
-                                    <input type="hidden" name="email" value="{{ $student->email }}" />
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        <i class="fas fa-trash"></i> Hapus
-                                    </button>
-                                </form>
+                                <div class="d-flex">
+                                    <a href="{{ route('admin.students.edit', ['email' => $student->email]) }}" class="btn btn-sm btn-warning mr-2">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form method="POST" action="{{ route('admin.students.delete') }}" onsubmit="return confirm('Yakin hapus siswa ini? Semua data presensi terkait juga akan dihapus.');">
+                                        @csrf
+                                        <input type="hidden" name="email" value="{{ $student->email }}" />
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

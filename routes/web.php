@@ -63,6 +63,8 @@ Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     // Student management
     Route::get('/students', [AdminController::class, 'students'])->name('admin.students');
     Route::post('/students/delete', [AdminController::class, 'deleteStudent'])->name('admin.students.delete');
+    Route::get('/students/{email}/edit', [AdminController::class, 'editStudent'])->name('admin.students.edit');
+    Route::put('/students/{email}', [AdminController::class, 'updateStudent'])->name('admin.students.update');
     // Reset presensi (admin)
     Route::post('/reset/day/{action}', [AdminController::class, 'resetPresensiDay'])->name('admin.reset.day');
     Route::post('/reset/week/{action}', [AdminController::class, 'resetPresensiWeek'])->name('admin.reset.week');

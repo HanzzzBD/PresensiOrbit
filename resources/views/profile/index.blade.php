@@ -62,7 +62,6 @@
                                     @error('avatar')
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
-                                    <small class="text-muted d-block">PNG/JPG/WEBP, maks 2MB</small>
                                 </div>
                             </div>
                         </div>
@@ -89,6 +88,19 @@
                                    id="kelas" name="kelas" 
                                    value="{{ old('kelas', $user->kelas) }}" required>
                             @error('kelas')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="divisi">Divisi</label>
+                            <select id="divisi" name="divisi" class="form-control @error('divisi') is-invalid @enderror">
+                                <option value="" {{ old('divisi', $user->divisi) === null ? 'selected' : '' }}>Pilih Divisi (opsional)</option>
+                                <option value="RPL" {{ old('divisi', $user->divisi) === 'RPL' ? 'selected' : '' }}>RPL</option>
+                                <option value="TKJ" {{ old('divisi', $user->divisi) === 'TKJ' ? 'selected' : '' }}>TKJ</option>
+                                <option value="MM" {{ old('divisi', $user->divisi) === 'MM' ? 'selected' : '' }}>MM</option>
+                            </select>
+                            @error('divisi')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -195,5 +207,4 @@
             </div>
         </div>
     </div>
-</div>
-@endsection 
+@endsection

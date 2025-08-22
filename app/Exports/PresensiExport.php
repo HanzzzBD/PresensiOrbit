@@ -42,70 +42,10 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         }
 
         $attendances = $query->orderBy('date', 'desc')->orderBy('time', 'desc')->get();
-        
-        // If no date range specified, get today's data and include all students
-        if (!$this->startDate && !$this->endDate) {
-            $today = now()->toDateString();
-            $attendances = Presensi::where('date', $today)->get();
-            
-            // Get all students
-            $allStudents = \App\Models\siswa::orderBy('nama_lengkap')->get();
-            $allStudentsWithAttendance = collect();
-            
-            foreach ($allStudents as $student) {
-                $attendance = $attendances->where('email', $student->email)->first();
-                
-                if (!$attendance) {
-                    // Student hasn't attended yet, create a placeholder
-                    $attendance = new Presensi([
-                        'email' => $student->email,
-                        'date' => $today,
-                        'kelas' => $student->kelas,
-                        'time' => null,
-                        'latitude' => null,
-                        'longitude' => null,
-                        'status' => 'belum_hadir',
-                    ]);
-                }
-                
-                $allStudentsWithAttendance->push($attendance);
-            }
-            
-            // Handle belum_hadir filter
-            if ($this->status === 'belum_hadir') {
-                return $allStudentsWithAttendance->filter(function ($attendance) {
-                    return $attendance->status === 'belum_hadir';
-                });
-            }
-            
-            return $allStudentsWithAttendance;
-        }
 
-        // Handle belum_hadir filter for date ranges
+        // Handle belum_hadir filter (return only existing records marked belum_hadir)
         if ($this->status === 'belum_hadir') {
-            $today = $this->startDate ?: now()->toDateString();
-            $allStudents = \App\Models\siswa::orderBy('nama_lengkap')->get();
-            $allStudentsWithAttendance = collect();
-            
-            foreach ($allStudents as $student) {
-                $attendance = $attendances->where('email', $student->email)->first();
-                
-                if (!$attendance) {
-                    // Student hasn't attended yet, create a placeholder
-                    $attendance = new Presensi([
-                        'email' => $student->email,
-                        'date' => $today,
-                        'kelas' => $student->kelas,
-                        'time' => null,
-                        'latitude' => null,
-                        'longitude' => null,
-                        'status' => 'belum_hadir',
-                    ]);
-                    $allStudentsWithAttendance->push($attendance);
-                }
-            }
-            
-            return $allStudentsWithAttendance;
+            return $attendances->where('status', 'belum_hadir')->values();
         }
 
         return $attendances;
@@ -118,6 +58,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             'Email Siswa',
             'Nama Lengkap',
             'Kelas',
+            'Divisi',
             'Tanggal',
             'Waktu',
             'Latitude',
@@ -136,6 +77,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         $siswa = \App\Models\siswa::where('email', $presensi->email)->first();
         $namaLengkap = $siswa ? $siswa->nama_lengkap : 'Tidak ditemukan';
         $kelas = $siswa ? $siswa->kelas : 'Tidak ditemukan';
+        $divisi = $siswa && !empty($siswa->divisi) ? $siswa->divisi : '-';
         
         // Calculate distance from location
         $location = \App\Models\Location::first();
@@ -201,6 +143,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
             $presensi->email,
             $namaLengkap,
             $kelas,
+            $divisi,
             $tanggalCarbon ? ExcelDate::dateTimeToExcel($tanggalCarbon) : null,
             $waktuCarbon ? ExcelDate::dateTimeToExcel($waktuCarbon) : null,
             $presensi->latitude ?? '-',
@@ -215,16 +158,16 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
     {
         // Force Indonesian locale in Excel with [$-421]
         return [
-            'E' => "[$-421] dd mmmm yyyy",                 // Tanggal
-            'F' => "hh:mm:ss \"WIB\"",                   // Jam Presensi + label WIB
-            'K' => "[$-421] dd mmmm yyyy hh:mm:ss \"WIB\"", // Waktu Presensi lengkap + label WIB
+            'F' => "[$-421] dd mmmm yyyy",                 // Tanggal
+            'G' => "hh:mm:ss \"WIB\"",                   // Jam Presensi + label WIB
+            'L' => "[$-421] dd mmmm yyyy hh:mm:ss \"WIB\"", // Waktu Presensi lengkap + label WIB
         ];
     }
 
     public function styles(Worksheet $sheet)
     {
         // Style header row
-        $sheet->getStyle('A1:K1')->applyFromArray([
+        $sheet->getStyle('A1:L1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -240,7 +183,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         ]);
 
         // Style data rows
-        $sheet->getStyle('A2:K' . ($sheet->getHighestRow()))->applyFromArray([
+        $sheet->getStyle('A2:L' . ($sheet->getHighestRow()))->applyFromArray([
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
                 'vertical' => Alignment::VERTICAL_CENTER,
@@ -248,7 +191,7 @@ class PresensiExport implements FromCollection, WithHeadings, WithMapping, Shoul
         ]);
 
         // Add borders
-        $sheet->getStyle('A1:K' . ($sheet->getHighestRow()))->applyFromArray([
+        $sheet->getStyle('A1:L' . ($sheet->getHighestRow()))->applyFromArray([
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,

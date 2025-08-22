@@ -66,7 +66,7 @@
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                 Total Siswa</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $studentsWithStats->count() }}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalStudentsCount }}</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-users fa-2x text-gray-300"></i>
@@ -83,9 +83,7 @@
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                                 Rata-rata Kehadiran Mingguan</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ $studentsWithStats->avg('attendance_percentage') > 0 ? (int) round($studentsWithStats->avg('attendance_percentage')) : 0 }}%
-                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $averageAttendancePercentage }}%</div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-percentage fa-2x text-gray-300"></i>
@@ -103,7 +101,7 @@
                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
                                 Siswa dengan Kehadiran Mingguan > 80%</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ $studentsWithStats->where('attendance_percentage', '>', 80)->count() }}
+                                {{ $above80Count }}
                             </div>
                         </div>
                         <div class="col-auto">
@@ -122,7 +120,7 @@
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
                                 Siswa dengan Kehadiran Mingguan < 50%</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ $studentsWithStats->where('attendance_percentage', '<', 50)->count() }}
+                                {{ $below50Count }}
                             </div>
                         </div>
                         <div class="col-auto">
@@ -141,7 +139,7 @@
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <table class="table table-bordered" id="summaryTable" width="100%" cellspacing="0">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -155,9 +153,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($studentsWithStats as $index => $studentData)
+                        @forelse($paginatedStudentsWithStats as $index => $studentData)
                             <tr>
-                                <td>{{ $index + 1 }}</td>
+                                <td>{{ ($paginatedStudentsWithStats->firstItem() ?? 0) + $loop->iteration - 1 }}</td>
                                 <td>{{ $studentData['student']->nama_lengkap }}</td>
                                 <td>{{ $studentData['student']->email }}</td>
                                 <td>{{ $studentData['student']->kelas }}</td>
@@ -202,25 +200,24 @@
                     </tbody>
                 </table>
             </div>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted small">
+                    Menampilkan {{ $paginatedStudentsWithStats->firstItem() }}–{{ $paginatedStudentsWithStats->lastItem() }} dari {{ $paginatedStudentsWithStats->total() }} data
+                </div>
+                <div>
+                    {{ $paginatedStudentsWithStats->appends(request()->query())->links() }}
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- DataTables Scripts -->
 <script>
-$(document).ready(function() {
-    $('#dataTable').DataTable({
-        "pageLength": 25,
-        "order": [[ 8, "desc" ]], // Sort by attendance percentage by default
-        "language": {
-            "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
-        }
-    });
-
-    // Apply width from data attribute to avoid inline CSS parsing issues
-    $('.js-progress-width').each(function(){
-        var value = parseInt($(this).attr('data-width') || '0', 10);
-        $(this).css('width', value + '%');
+document.addEventListener('DOMContentLoaded', function() {
+    // If progress bars are used later, keep helper ready
+    document.querySelectorAll('.js-progress-width').forEach(function(el){
+        var value = parseInt(el.getAttribute('data-width') || '0', 10);
+        el.style.width = value + '%';
     });
 });
 </script>

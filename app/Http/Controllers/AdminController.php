@@ -79,23 +79,20 @@ class AdminController extends Controller
         $allStudents = siswa::all();
         
         foreach ($allStudents as $student) {
-            // Check if student already has attendance record for today
-            $existingAttendance = Presensi::where('email', $student->email)
-                ->where('date', $today)
-                ->first();
-            
-            // If no attendance record exists, mark as tidak_hadir
-            if (!$existingAttendance) {
-                Presensi::create([
+            // Create record only if not exists; safe for concurrent runs
+            Presensi::firstOrCreate(
+                [
                     'email' => $student->email,
                     'date' => $today,
+                ],
+                [
                     'kelas' => $student->kelas,
                     'time' => null,
                     'latitude' => null,
                     'longitude' => null,
                     'status' => 'tidak_hadir',
-                ]);
-            }
+                ]
+            );
         }
     }
 
@@ -169,6 +166,11 @@ class AdminController extends Controller
             }
         }
         
+        // Prepare summary counts (independent of current page)
+        $totalHadirCount = $allStudentsWithAttendance->where('status', 'hadir')->count();
+        $totalTidakHadirCount = $allStudentsWithAttendance->where('status', 'tidak_hadir')->count();
+        $totalBelumHadirCount = $allStudentsWithAttendance->where('status', 'belum_hadir')->count();
+
         // Paginate the collection
         $perPage = 20;
         $currentPage = request()->get('page', 1);
@@ -180,7 +182,17 @@ class AdminController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
         
-        return view('admin.attendance-list', compact('paginatedAttendances', 'allStudents', 'selectedDate'));
+        return view(
+            'admin.attendance-list',
+            compact(
+                'paginatedAttendances',
+                'allStudents',
+                'selectedDate',
+                'totalHadirCount',
+                'totalTidakHadirCount',
+                'totalBelumHadirCount'
+            )
+        );
     }
 
     public function markTidakHadir(Request $request)
@@ -400,10 +412,39 @@ class AdminController extends Controller
             ];
         });
 
+        // Global metrics (independent of pagination)
+        $totalStudentsCount = $studentsWithStats->count();
+        $averageAttendancePercentage = $totalStudentsCount > 0
+            ? (int) round($studentsWithStats->avg('attendance_percentage'))
+            : 0;
+        $above80Count = $studentsWithStats->where('attendance_percentage', '>', 80)->count();
+        $below50Count = $studentsWithStats->where('attendance_percentage', '<', 50)->count();
+
+        // Paginate mapped collection
+        $perPage = 20;
+        $currentPage = request()->get('page', 1);
+        $paginatedStudentsWithStats = new \Illuminate\Pagination\LengthAwarePaginator(
+            $studentsWithStats->forPage($currentPage, $perPage),
+            $studentsWithStats->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
         // Get unique classes for filter
         $classes = siswa::distinct()->pluck('kelas')->sort();
 
-        return view('admin.student-attendance-summary', compact('studentsWithStats', 'classes'));
+        return view(
+            'admin.student-attendance-summary',
+            compact(
+                'paginatedStudentsWithStats',
+                'classes',
+                'totalStudentsCount',
+                'averageAttendancePercentage',
+                'above80Count',
+                'below50Count'
+            )
+        );
     }
 
     public function students(Request $request)

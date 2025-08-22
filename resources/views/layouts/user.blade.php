@@ -199,28 +199,6 @@
     <script src="{{ asset('assets/js/demo/chart-area-demo.js') }}"></script>
     <script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
 
-    <!-- Auto-manage sidebar on small screens and orientation changes -->
-    <script>
-    (function() {
-        function applySidebarAutoState() {
-            var isSmall = window.innerWidth < 992 || (window.innerHeight <= 420 && window.innerWidth <= 992);
-            document.body.classList.toggle('sidebar-toggled', isSmall);
-        }
-        // Initial apply and on changes
-        applySidebarAutoState();
-        window.addEventListener('resize', applySidebarAutoState);
-        window.addEventListener('orientationchange', applySidebarAutoState);
-
-        // Floating button to toggle sidebar
-        var floatBtn = document.getElementById('sidebarToggleTopFloat');
-        if (floatBtn) {
-            floatBtn.addEventListener('click', function() {
-                document.body.classList.toggle('sidebar-toggled');
-            });
-        }
-    })();
-    </script>
-
     @stack('scripts')
 
 </body>

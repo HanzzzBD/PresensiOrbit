@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid attendance-page">
     <!-- Page Heading -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <h1 class="h3 mb-0 text-gray-800">Daftar Presensi</h1>
@@ -121,17 +121,17 @@
         </div>
         <div class="col-md-3">
             <div class="alert alert-success">
-                <strong>Hadir:</strong> {{ $paginatedAttendances->where('status', 'hadir')->count() }} siswa
+                <strong>Hadir:</strong> {{ $totalHadirCount }} siswa
             </div>
         </div>
         <div class="col-md-3">
             <div class="alert alert-danger">
-                <strong>Tidak Hadir:</strong> {{ $paginatedAttendances->where('status', 'tidak_hadir')->count() }} siswa
+                <strong>Tidak Hadir:</strong> {{ $totalTidakHadirCount }} siswa
             </div>
         </div>
         <div class="col-md-3">
             <div class="alert alert-warning">
-                <strong>Belum Hadir:</strong> {{ $paginatedAttendances->where('status', 'belum_hadir')->count() }} siswa
+                <strong>Belum Hadir:</strong> {{ $totalBelumHadirCount }} siswa
             </div>
         </div>
     </div>
@@ -142,26 +142,29 @@
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                     <h6 class="m-0 font-weight-bold text-primary">Data Presensi</h6>
-                    <div>
+                    <div class="d-flex align-items-center">
+                        <!--
+                        <a href="{{ route('admin.attendance-list') }}" class="btn btn-outline-secondary btn-sm mr-2">
+                            <i class="fas fa-undo mr-1"></i> Reset
+                        </a>-->
                         <button class="btn btn-success btn-sm" onclick="exportData()">
-                            <i class="fas fa-download mr-2"></i>Export
+                            <i class="fas fa-download mr-1"></i> Export
                         </button>
                     </div>
                 </div>
                 <div class="card-body">
                     @if($paginatedAttendances->count() > 0)
                         <div class="table-responsive">
-                            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                            <table class="table table-bordered" id="attendanceTable" width="100%" cellspacing="0">
                                 <thead>
                                     <tr>
                                         <th>No</th>
                                         <th>Nama Siswa</th>
                                         <th>Kelas</th>
-                                        <th>Email</th>
+                                        <th>Divisi</th>
                                         <th>Tanggal</th>
                                         <th>Waktu</th>
-                                        <th>Latitude</th>
-                                        <th>Longitude</th>
+                                        <th>Jarak (m)</th>
                                         <th>Status</th>
                                         <th>Aksi</th>
                                     </tr>
@@ -169,14 +172,13 @@
                                 <tbody>
                                     @foreach($paginatedAttendances as $index => $attendance)
                                     <tr>
-                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ ($paginatedAttendances->firstItem() ?? 0) + $loop->iteration - 1 }}</td>
                                         <td>{{ $attendance->siswa->nama_lengkap ?? 'N/A' }}</td>
                                         <td>{{ $attendance->siswa->kelas ?? 'N/A' }}</td>
-                                        <td>{{ $attendance->email }}</td>
+                                        <td>{{ $attendance->siswa->divisi ?? '-' }}</td>
                                         <td>{{ $attendance->date->format('d/m/Y') }}</td>
                                         <td>{{ $attendance->time ?? '-' }}</td>
-                                        <td>{{ $attendance->latitude ?? '-' }}</td>
-                                        <td>{{ $attendance->longitude ?? '-' }}</td>
+                                        <td>{{ isset($attendance->distance_meters) ? $attendance->distance_meters : '-' }}</td>
                                         <td>
                                             @if($attendance->status == 'hadir')
                                                 <span class="badge badge-success">Hadir</span>
@@ -211,8 +213,13 @@
                         </div>
 
                         <!-- Pagination -->
-                        <div class="d-flex justify-content-center mt-4">
-                            {{ $paginatedAttendances->links() }}
+                        <div class="row align-items-center mt-2 pagination-row">
+                            <div class="col-12 col-md-6 text-muted small mb-2 mb-md-0">
+                                Menampilkan {{ $paginatedAttendances->firstItem() }}–{{ $paginatedAttendances->lastItem() }} dari {{ $paginatedAttendances->total() }} data
+                            </div>
+                            <div class="col-12 col-md-6 d-flex justify-content-md-end">
+                                {{ $paginatedAttendances->appends(request()->query())->links() }}
+                            </div>
                         </div>
                     @else
                         <div class="text-center py-4">
@@ -341,12 +348,8 @@ function changeStatus(email, date, status) {
 
 // Initialize DataTable if available
 $(document).ready(function() {
-    if ($.fn.DataTable) {
-        $('#dataTable').DataTable({
-            "pageLength": 25,
-            "order": [[4, "desc"], [5, "desc"]]
-        });
-    }
+    // Disable client-side pagination to avoid conflict with server-side pagination
+    // Keep only sorting if needed by removing DataTable initialization
     
     // Handle form submission
     document.getElementById('markTidakHadirForm').addEventListener('submit', function(e) {
