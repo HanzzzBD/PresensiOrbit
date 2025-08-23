@@ -455,7 +455,8 @@ class AdminController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama_lengkap', 'like', "%$search%")
                   ->orWhere('email', 'like', "%$search%")
-                  ->orWhere('kelas', 'like', "%$search%");
+                  ->orWhere('kelas', 'like', "%$search%")
+                  ->orWhere('divisi', 'like', "%$search%");
             });
         }
         $students = $query->orderBy('nama_lengkap')->paginate(20);
@@ -471,6 +472,45 @@ class AdminController extends Controller
         siswa::where('email', $request->email)->delete();
 
         return redirect()->back()->with('success', 'Siswa berhasil dihapus');
+    }
+
+    public function editStudent($email)
+    {
+        $student = siswa::where('email', $email)->firstOrFail();
+        return view('admin.edit-student', compact('student'));
+    }
+
+    public function updateStudent(Request $request, $email)
+    {
+        $request->validate([
+            'nama_lengkap' => 'required|string|max:255',
+            'email' => 'required|email|unique:siswa,email,' . $email . ',email',
+            'kelas' => 'required|string|max:50',
+            'divisi' => 'nullable|in:RPL,TKJ,MM',
+            'gender' => 'nullable|in:L,P',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ], [
+            'divisi.in' => 'Divisi harus salah satu dari: RPL, TKJ, MM',
+        ]);
+
+        $student = siswa::where('email', $email)->firstOrFail();
+        
+        $data = $request->only(['nama_lengkap', 'email', 'kelas', 'divisi', 'gender']);
+        
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if exists
+            if ($student->avatar && file_exists(storage_path('app/public/' . $student->avatar))) {
+                unlink(storage_path('app/public/' . $student->avatar));
+            }
+            
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar'] = $avatarPath;
+        }
+        
+        $student->update($data);
+
+        return redirect()->route('admin.students')->with('success', 'Data siswa berhasil diperbarui');
     }
 
     /**

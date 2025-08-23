@@ -10,7 +10,8 @@ class RegisterController extends Controller
 {
     public function showRegisterForm()
     {
-        return view('auth.register');
+        $isAdmin = auth()->guard('admin')->check();
+        return view('auth.register', compact('isAdmin'));
     }
 
     public function register(Request $request)
@@ -20,8 +21,9 @@ class RegisterController extends Controller
             'email' => 'required|email|unique:siswa,email',
             'nama_lengkap' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
+            'divisi' => 'nullable|in:RPL,TKJ,MM',
             'no_hp' => 'required|string|max:15',
-            'gender' => 'nullable|in:male,female',
+            'gender' => 'nullable|in:L,P',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'email.required' => 'Email wajib diisi',
@@ -29,8 +31,9 @@ class RegisterController extends Controller
             'email.unique' => 'Email sudah terdaftar',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
             'kelas.required' => 'Kelas wajib diisi',
+            'divisi.in' => 'Divisi harus salah satu dari: RPL, TKJ, MM',
             'no_hp.required' => 'Nomor HP wajib diisi',
-            'gender.in' => 'Gender harus male atau female',
+            'gender.in' => 'Gender harus L atau P',
             'password.required' => 'Password wajib diisi',
             'password.min' => 'Password minimal 6 karakter',
             'password.confirmed' => 'Konfirmasi password tidak cocok',
@@ -41,6 +44,7 @@ class RegisterController extends Controller
             'email' => $request->email,
             'nama_lengkap' => $request->nama_lengkap,
             'kelas' => $request->kelas,
+            'divisi' => $request->divisi,
             'no_hp' => $request->no_hp,
             'gender' => $request->gender,
             'password' => Hash::make($request->password),

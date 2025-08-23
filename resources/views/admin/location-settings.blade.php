@@ -44,7 +44,7 @@
                                     <label for="radius_meter">Radius (meter)</label>
                                     <input type="number" class="form-control @error('radius_meter') is-invalid @enderror" 
                                            id="radius_meter" name="radius_meter" 
-                                           value="{{ $location->radius_meter ?? old('radius_meter', 100) }}" 
+                                           value="{{ $location->radius_meter ?? old('radius_meter', 50) }}" 
                                            min="1" max="10000" placeholder="100">
                                     @error('radius_meter')
                                         <div class="invalid-feedback">{{ $message }}</div>

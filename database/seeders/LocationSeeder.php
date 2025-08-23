@@ -15,9 +15,9 @@ class LocationSeeder extends Seeder
     {
         Location::create([
             'name' => 'SMKN 4 Bandung',
-            'latitude' => -6.917778, // Example coordinates (Jakarta)
-            'longitude' => 107.617778,
-            'radius_meter' => 25, // 100 meter radius
+            'latitude' => -6.94118838, // Example coordinates (Jakarta)
+            'longitude' => 107.62894796,
+            'radius_meter' => 50, // 100 meter radius
         ]);
     }
 }

@@ -18,7 +18,7 @@
 <div class="card shadow mb-4">
     <div class="card-header py-3">
         <form method="GET" class="form-inline">
-            <input type="text" name="search" class="form-control mr-2" placeholder="Cari nama/email/kelas" value="{{ request('search') }}" />
+            <input type="text" name="search" class="form-control mr-2" placeholder="Cari nama/email/kelas/divisi" value="{{ request('search') }}" />
             <button class="btn btn-primary" type="submit">Cari</button>
         </form>
     </div>
@@ -30,6 +30,7 @@
                         <th>Nama</th>
                         <th>Email</th>
                         <th>Kelas</th>
+                        <th>Divisi</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -39,6 +40,7 @@
                             <td>{{ $student->nama_lengkap }}</td>
                             <td>{{ $student->email }}</td>
                             <td>{{ $student->kelas }}</td>
+                            <td>{{ $student->divisi ?? '-' }}</td>
                             <td>
                                 <div class="d-flex">
                                     <a href="{{ route('admin.students.edit', ['email' => $student->email]) }}" class="btn btn-sm btn-warning mr-2">
@@ -56,7 +58,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center">Tidak ada data</td>
+                            <td colspan="5" class="text-center">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>
