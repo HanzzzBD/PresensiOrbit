@@ -94,14 +94,23 @@
                                                 id="exampleInputKelas" placeholder="Kelas" value="{{ old('kelas') }}">
                                         </div>
                                         <div class="form-group">
+                                            <select id="exampleInputDivisi" name="divisi" class="form-control form-control-user @error('divisi') is-invalid @enderror">
+                                                <option value="" disabled {{ old('divisi') ? '' : 'selected' }}>Pilih Divisi (opsional)</option>
+                                                <option value="RPL" {{ old('divisi') === 'RPL' ? 'selected' : '' }}>RPL</option>
+                                                <option value="TKJ" {{ old('divisi') === 'TKJ' ? 'selected' : '' }}>TKJ</option>
+                                                <option value="MM" {{ old('divisi') === 'MM' ? 'selected' : '' }}>MM</option>
+                                            </select>
+                                            <small id="divisiSelectedHint" class="form-text text-muted mt-1" style="display:none;">Divisi dipilih: <strong id="divisiSelectedLabel"></strong></small>
+                                        </div>
+                                        <div class="form-group">
                                             <input type="text" name="no_hp" class="form-control form-control-user @error('no_hp') is-invalid @enderror"
                                                 id="exampleInputPhone" placeholder="Nomor HP" value="{{ old('no_hp') }}">
                                         </div>
                                         <div class="form-group">
                                             <select id="exampleInputGender" name="gender" class="form-control form-control-user @error('gender') is-invalid @enderror">
                                                 <option value="" disabled {{ old('gender') ? '' : 'selected' }}>Pilih Gender (opsional)</option>
-                                                <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>Laki-laki</option>
-                                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Perempuan</option>
+                                                <option value="L" {{ old('gender') === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                                <option value="P" {{ old('gender') === 'P' ? 'selected' : '' }}>Perempuan</option>
                                             </select>
                                             <small id="genderSelectedHint" class="form-text text-muted mt-1" style="display:none;">Gender dipilih: <strong id="genderSelectedLabel"></strong></small>
                                         </div>
@@ -119,7 +128,7 @@
                                     </form>
                                     <hr>
                                     <div class="text-center">
-                                            <a class="small" href="{{ route('admin.dashboard') }}">Kembali ke Dashboard</a>
+                                            <a class="small" href="{{ $isAdmin ?? false ? route('admin.dashboard') : '/' }}">{{ $isAdmin ?? false ? 'Kembali ke Dashboard' : 'Kembali ke Login' }}</a>
                                     </div>
                                 </div>
                             </div>
@@ -145,6 +154,7 @@
 
     <script>
     (function(){
+        // Gender field handling
         var sel = document.getElementById('exampleInputGender');
         var hint = document.getElementById('genderSelectedHint');
         var label = document.getElementById('genderSelectedLabel');
@@ -160,6 +170,23 @@
             }
         }
         if(sel){ sel.addEventListener('change', render); render(); }
+        
+        // Divisi field handling
+        var selDivisi = document.getElementById('exampleInputDivisi');
+        var hintDivisi = document.getElementById('divisiSelectedHint');
+        var labelDivisi = document.getElementById('divisiSelectedLabel');
+        function renderDivisi(){
+            if(!selDivisi) return;
+            var val = selDivisi.value || '';
+            var text = selDivisi.options && selDivisi.selectedIndex >= 0 ? selDivisi.options[selDivisi.selectedIndex].text : '';
+            if(val){
+                if(labelDivisi) labelDivisi.textContent = text;
+                if(hintDivisi) hintDivisi.style.display = '';
+            } else {
+                if(hintDivisi) hintDivisi.style.display = 'none';
+            }
+        }
+        if(selDivisi){ selDivisi.addEventListener('change', renderDivisi); renderDivisi(); }
     })();
     </script>
 
