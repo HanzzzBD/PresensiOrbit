@@ -19,6 +19,7 @@ class siswa extends Authenticatable
         'email',
         'nama_lengkap',
         'kelas',
+        'divisi',
         'no_hp',
         'gender',
         'password',

@@ -47,7 +47,7 @@
                             <div class="d-flex align-items-center mb-2">
                                 <div class="avatar-uploader mr-3">
                                     @php
-                                        $defaultAvatar = $user->gender === 'female' ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg');
+                                        $defaultAvatar = $user->gender === 'P' ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg');
                                     @endphp
                                     <img id="avatarPreview" src="{{ $user->avatar ? asset('storage/'.$user->avatar) : $defaultAvatar }}" class="avatar-img" alt="Avatar">
                                     <button type="button" id="btnPickAvatar" class="avatar-btn"><i class="fas fa-camera"></i></button>
@@ -119,10 +119,9 @@
                             <label for="gender">Gender</label>
                             <select id="gender" name="gender" class="form-control @error('gender') is-invalid @enderror">
                                 <option value="" {{ old('gender', $user->gender) === null ? 'selected' : '' }}>Pilih Gender (opsional)</option>
-                                <option value="male" {{ old('gender', $user->gender) === 'male' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="female" {{ old('gender', $user->gender) === 'female' ? 'selected' : '' }}>Perempuan</option>
+                                <option value="L" {{ old('gender', $user->gender) === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                <option value="P" {{ old('gender', $user->gender) === 'P' ? 'selected' : '' }}>Perempuan</option>
                             </select>
-                            <small id="genderSelectedHint" class="form-text text-muted" style="display:none;">Gender dipilih: <strong id="genderSelectedLabel"></strong></small>
                             @error('gender')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

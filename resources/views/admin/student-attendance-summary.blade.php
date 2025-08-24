@@ -146,7 +146,7 @@
                             <th>Nama Lengkap</th>
                             <th>Email</th>
                             <th>Kelas</th>
-                            
+                            <th>Divisi</th>
                             <th>Hadir</th>
                             <th>Tidak Hadir</th>
                             
@@ -159,6 +159,7 @@
                                 <td>{{ $studentData['student']->nama_lengkap }}</td>
                                 <td>{{ $studentData['student']->email }}</td>
                                 <td>{{ $studentData['student']->kelas }}</td>
+                                <td>{{ $studentData['student']->divisi }}</td>
                                 <!--<td>{{ (int) $studentData['total_weeks'] }}</td>-->
                                 <td>
                                     <span class="badge badge-success">{{ $studentData['hadir_count'] }}</span>

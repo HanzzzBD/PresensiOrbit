@@ -20,7 +20,7 @@ class PresensiSeeder extends Seeder
                 'name' => 'SMKN 4 Bandung',
                 'latitude' => -6.2088,
                 'longitude' => 106.8456,
-                'radius_meter' => 100,
+                'radius_meter' => 50,
             ]);
         }
 

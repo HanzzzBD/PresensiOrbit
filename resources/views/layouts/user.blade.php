@@ -97,7 +97,7 @@
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::guard('siswa')->user()->nama_lengkap ?? 'Siswa' }}</span>
                                 @php($u = Auth::guard('siswa')->user())
-                                @php($defaultAvatar = ($u && $u->gender === 'female') ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg'))
+                                @php($defaultAvatar = ($u && $u->gender === 'P') ? asset('assets/img/undraw_profile_3.svg') : asset('assets/img/undraw_profile.svg'))
                                 <img class="img-profile rounded-circle" src="{{ $u && $u->avatar ? asset('storage/'.$u->avatar) : $defaultAvatar }}">
                             </a>
                             <!-- Dropdown - User Information -->

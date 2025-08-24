@@ -99,8 +99,8 @@
     <!-- Nav Item - Manajemen Siswa -->
     <li class="nav-item {{ request()->routeIs('admin.students*') ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('admin.students') }}">
-            <i class="fas fa-fw fa-user-times"></i>
-            <span>Hapus Siswa</span>
+            <i class="fas fa-fw fa-users-cog"></i>
+            <span>Manajemen Siswa</span>
         </a>
     </li>
 

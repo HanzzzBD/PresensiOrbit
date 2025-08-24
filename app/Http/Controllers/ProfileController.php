@@ -27,7 +27,7 @@ class ProfileController extends Controller
             'kelas' => 'required|string|max:50',
             'divisi' => 'nullable|in:RPL,TKJ,MM',
             'no_hp' => 'required|string|max:15',
-            'gender' => 'nullable|in:male,female',
+            'gender' => 'nullable|in:L,P',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'remove_avatar' => 'nullable|boolean',
         ], [
@@ -35,7 +35,7 @@ class ProfileController extends Controller
             'kelas.required' => 'Kelas wajib diisi',
             'divisi.in' => 'Divisi harus salah satu dari: RPL, TKJ, MM',
             'no_hp.required' => 'Nomor HP wajib diisi',
-            'gender.in' => 'Gender harus male atau female',
+            'gender.in' => 'Gender harus Laki laki atau Perempuan',
             'avatar.image' => 'File foto harus berupa gambar',
             'avatar.mimes' => 'Format yang didukung: jpeg, png, jpg, webp',
             'avatar.max' => 'Ukuran foto maksimal 2MB',
