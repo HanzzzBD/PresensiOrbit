@@ -120,6 +120,89 @@
     @endif
 </div>
 
+<!-- Location Permission Modal -->
+<div id="locationPermissionModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="locationPermissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="locationPermissionModalLabel">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Izin Akses Lokasi
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-location-arrow fa-3x text-primary mb-3"></i>
+                    <h5 class="text-primary">Aplikasi Presensi Orbit membutuhkan akses lokasi Anda</h5>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle mr-2"></i>Mengapa kami membutuhkan lokasi?</h6>
+                    <ul class="mb-0">
+                        <li>Memverifikasi kehadiran Anda di lokasi yang ditentukan</li>
+                        <li>Memastikan Anda berada dalam radius presensi</li>
+                        <li>Mencegah kecurangan dalam sistem presensi</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h6 class="text-success">Izinkan</h6>
+                                <small class="text-muted">Anda dapat melakukan presensi</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-danger">
+                            <div class="card-body text-center">
+                                <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                                <h6 class="text-danger">Tolak</h6>
+                                <small class="text-muted">Tidak dapat melakukan presensi</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>Penting:</strong> Jika Anda menolak izin lokasi, Anda tidak akan dapat melakukan presensi. 
+                    Anda dapat mengubah pengaturan ini nanti di browser Anda.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times mr-2"></i>Tutup
+                </button>
+                <button type="button" class="btn btn-primary" id="requestLocationBtn">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Izinkan Akses Lokasi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Denied Alert -->
+<div id="locationDeniedAlert" class="alert alert-danger alert-dismissible fade" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h6><i class="fas fa-exclamation-triangle mr-2"></i>Akses Lokasi Ditolak</h6>
+    <p class="mb-2">Anda telah menolak izin akses lokasi. Untuk dapat melakukan presensi, silakan:</p>
+    <ol class="mb-2">
+        <li>Klik ikon <i class="fas fa-lock"></i> di address bar browser</li>
+        <li>Pilih "Allow" untuk lokasi</li>
+        <li>Refresh halaman ini</li>
+    </ol>
+    <button type="button" class="btn btn-sm btn-primary" onclick="location.reload()">
+        <i class="fas fa-refresh mr-1"></i>Refresh Halaman
+    </button>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const btnHadir = document.getElementById('btnHadir');
@@ -127,6 +210,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const locationStatus = document.getElementById('locationStatus');
     const distanceText = document.getElementById('distanceText');
     const attendanceMessage = document.getElementById('attendanceMessage');
+    
+    // Location permission variables
+    let locationPermissionRequested = false;
+    let locationPermissionGranted = false;
 
     // Check attendance status
     function checkStatus() {
@@ -135,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 if (data.isOpen) {
                     statusText.innerHTML = '<span class="badge badge-success">Dibuka</span>';
-                    checkLocation();
+                    checkLocationPermission();
                 } else {
                     statusText.innerHTML = '<span class="badge badge-danger">Ditutup</span>';
                     locationStatus.innerHTML = '<span class="badge badge-secondary">Tidak tersedia</span>';
@@ -147,6 +234,76 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error('Error checking status:', error);
                 statusText.innerHTML = '<span class="badge badge-warning">Error</span>';
             });
+    }
+
+    // Check location permission and request if needed
+    function checkLocationPermission() {
+        if (!navigator.geolocation) {
+            locationStatus.innerHTML = '<span class="badge badge-danger">Geolocation tidak didukung</span>';
+            return;
+        }
+
+        // Check if permission is already granted
+        if (navigator.permissions) {
+            navigator.permissions.query({ name: 'geolocation' }).then(function(result) {
+                if (result.state === 'granted') {
+                    locationPermissionGranted = true;
+                    checkLocation();
+                } else if (result.state === 'denied') {
+                    showLocationDeniedAlert();
+                } else {
+                    showLocationPermissionModal();
+                }
+            });
+        } else {
+            // Fallback for browsers that don't support permissions API
+            showLocationPermissionModal();
+        }
+    }
+
+    // Show location permission modal
+    function showLocationPermissionModal() {
+        if (!locationPermissionRequested) {
+            $('#locationPermissionModal').modal('show');
+            locationPermissionRequested = true;
+        }
+    }
+
+    // Show location denied alert
+    function showLocationDeniedAlert() {
+        $('#locationDeniedAlert').addClass('show');
+        locationStatus.innerHTML = '<span class="badge badge-danger">Lokasi ditolak</span>';
+        distanceText.innerHTML = '<span class="badge badge-secondary">Tidak tersedia</span>';
+    }
+
+    // Handle location permission request
+    document.getElementById('requestLocationBtn').addEventListener('click', function() {
+        $('#locationPermissionModal').modal('hide');
+        requestLocationPermission();
+    });
+
+    // Request location permission
+    function requestLocationPermission() {
+        if (!navigator.geolocation) {
+            locationStatus.innerHTML = '<span class="badge badge-danger">Geolocation tidak didukung</span>';
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                locationPermissionGranted = true;
+                checkLocation();
+            },
+            function(error) {
+                console.error('Location permission denied:', error);
+                showLocationDeniedAlert();
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
     }
 
     // Check location
@@ -185,8 +342,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 locationStatus.innerHTML = '<span class="badge badge-warning">Error</span>';
             });
         }, function(error) {
-            locationStatus.innerHTML = '<span class="badge badge-danger">Lokasi ditolak</span>';
-            distanceText.innerHTML = '<span class="badge badge-secondary">Tidak tersedia</span>';
+            console.error('Location error:', error);
+            if (error.code === 1) { // PERMISSION_DENIED
+                showLocationDeniedAlert();
+            } else {
+                locationStatus.innerHTML = '<span class="badge badge-warning">Error lokasi</span>';
+                distanceText.innerHTML = '<span class="badge badge-secondary">Tidak tersedia</span>';
+            }
         });
     }
 
@@ -248,4 +410,75 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(checkStatus, 30000);
 });
 </script>
+
+<style>
+/* Location Permission Modal Styles */
+#locationPermissionModal .modal-content {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+#locationPermissionModal .modal-header {
+    border-radius: 15px 15px 0 0;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+}
+
+#locationPermissionModal .modal-body {
+    padding: 2rem;
+}
+
+#locationPermissionModal .card {
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}
+
+#locationPermissionModal .card:hover {
+    transform: translateY(-2px);
+}
+
+#locationPermissionModal .card.border-success {
+    border-color: #28a745 !important;
+}
+
+#locationPermissionModal .card.border-danger {
+    border-color: #dc3545 !important;
+}
+
+/* Location Denied Alert Styles */
+#locationDeniedAlert {
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    border: none;
+    animation: slideInRight 0.5s ease;
+}
+
+#locationDeniedAlert.show {
+    display: block !important;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    #locationPermissionModal .modal-dialog {
+        margin: 1rem;
+    }
+    
+    #locationDeniedAlert {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+}
+</style>
 @endsection 

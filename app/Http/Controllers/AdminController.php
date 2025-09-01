@@ -10,10 +10,12 @@ use App\Exports\PresensiExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
@@ -646,5 +648,67 @@ class AdminController extends Controller
                 }
             }
         }
+    }
+
+    /**
+     * Reset all attendance data to 0 (delete all records)
+     * This will completely clear all attendance data
+     */
+    public function resetAllPresensiToZero(Request $request)
+    {
+        try {
+            // Verify admin password first
+            if (!$this->verifyAdminPassword($request)) {
+                return redirect()->back()->with('error', 'Password admin salah! Operasi tidak diizinkan.');
+            }
+
+            // Get date range if provided
+            $startDate = $request->get('start_date');
+            $endDate = $request->get('end_date');
+            
+            if ($startDate && $endDate) {
+                $start = Carbon::parse($startDate);
+                $end = Carbon::parse($endDate);
+                
+                // Delete records within the specified range
+                $deletedCount = Presensi::whereBetween('date', [$start->toDateString(), $end->toDateString()])->delete();
+                
+                return redirect()->back()->with('success', "Berhasil menghapus {$deletedCount} data presensi dari {$start->toDateString()} sampai {$end->toDateString()}. Data presensi telah direset menjadi 0.");
+            } else {
+                // Delete all attendance records
+                $deletedCount = Presensi::count();
+                Presensi::truncate();
+                
+                return redirect()->back()->with('success', "Berhasil menghapus semua data presensi ({$deletedCount} records). Data presensi telah direset menjadi 0.");
+            }
+        } catch (\Throwable $e) {
+            Log::error('Error resetAllPresensiToZero: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mereset data presensi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Verify admin password for critical operations
+     */
+    private function verifyAdminPassword(Request $request): bool
+    {
+        $password = $request->get('admin_password');
+        
+        if (!$password) {
+            Log::warning('No admin password provided for critical operation');
+            return false;
+        }
+
+        // Get the current admin user from auth guard
+        $admin = Auth::guard('admin')->user();
+        if (!$admin) {
+            Log::warning('No authenticated admin user found');
+            return false;
+        }
+
+        $isValid = Hash::check($password, $admin->password);
+        Log::info('Admin password verification result: ' . ($isValid ? 'valid' : 'invalid'));
+        
+        return $isValid;
     }
 } 
