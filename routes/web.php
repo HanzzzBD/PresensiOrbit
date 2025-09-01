@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RiwayatPresensiController;
 
 
+
 Route::middleware(['guest.siswa'])->group(function(){
     Route::get('/', function () {
         return view('auth.login');
@@ -68,4 +69,5 @@ Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     // Reset presensi (admin)
     Route::post('/reset/day/{action}', [AdminController::class, 'resetPresensiDay'])->name('admin.reset.day');
     Route::post('/reset/week/{action}', [AdminController::class, 'resetPresensiWeek'])->name('admin.reset.week');
+    Route::post('/reset-all-to-zero', [AdminController::class, 'resetAllPresensiToZero'])->name('admin.reset.all-to-zero');
 });

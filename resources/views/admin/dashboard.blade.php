@@ -156,23 +156,6 @@
                             </a>
                         </div>
                     </div>
-                    <!-- Mark Siswa Tidak Hadir
-                    <div class="row mt-3">
-                        <div class="col-md-6">
-                            <h6>Mark Siswa Tidak Hadir</h6>
-                            <p>Tandai siswa yang tidak hadir sebagai tidak hadir untuk hari ini</p>
-                            <button id="markTidakHadirBtn" class="btn btn-danger btn-lg">
-                                <i class="fas fa-times mr-2"></i>
-                                Tandai Siswa Tidak Hadir
-                            </button>
-                            <div id="markTidakHadirMessage" class="mt-3"></div>
-                            <p>Ketika presensi ditutup, siswa yang belum hadir akan otomatis ditandai sebagai tidak hadir</p>
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle mr-2"></i>
-                                <strong>Otomatis:</strong> Siswa yang tidak hadir akan otomatis ditandai tidak hadir saat presensi ditutup
-                            </div>
-                        </div>
-                    </div> -->
                 </div>
             </div>
         </div>
@@ -211,6 +194,126 @@
         </div>
     </div>
 
+    <!-- Reset All Attendance Data to Zero -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4 border-danger reset-data-section">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">Reset Semua Data Presensi Menjadi 0</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>PERINGATAN KRITIS:</strong> Tindakan ini akan menghapus SEMUA data presensi dan tidak dapat dibatalkan! Pastikan Anda telah membackup data sebelum melanjutkan.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Reset Semua Data Presensi</h6>
+                            <p>Hapus semua data presensi dari sistem</p>
+                            <button id="resetAllBtn" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash-alt mr-2"></i>Hapus Semua Data Presensi
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <br>
+                            <h6>Reset Data Presensi Berdasarkan Rentang Tanggal</h6>
+                            <p>Hapus data presensi untuk rentang tanggal tertentu</p>
+                            
+                            <div class="form-group date-range-inputs">
+                                <label>Rentang Tanggal:</label>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="date" id="resetStartDate" class="form-control mb-2" value="{{ date('Y-m-d', strtotime('-7 days')) }}" placeholder="Tanggal Mulai">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="date" id="resetEndDate" class="form-control mb-2" value="{{ date('Y-m-d') }}" placeholder="Tanggal Akhir">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button id="resetDateRangeBtn" class="btn btn-warning btn-lg">
+                                <i class="fas fa-calendar-times mr-2"></i>Hapus Data Presensi Rentang Tanggal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="resetAllMessage" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Confirmation Modals -->
+    
+    <!-- Modal Reset All Data -->
+    <div id="resetAllModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Konfirmasi Reset Semua Data
+                </h5>
+                <span class="close" onclick="closeModal('resetAllModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>PERINGATAN KRITIS:</strong> Tindakan ini akan menghapus SEMUA data presensi dan tidak dapat dibatalkan!
+                </div>
+                
+                <p>Untuk melanjutkan, masukkan password Anda:</p>
+                
+                <div class="form-group">
+                    <label for="resetAllPassword">Password:</label>
+                    <input type="password" class="form-control" id="resetAllPassword" placeholder="Masukkan password" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('resetAllModal')">
+                    <i class="fas fa-times mr-2"></i>Batal
+                </button>
+                <button type="button" class="btn btn-danger" onclick="confirmResetAll()">
+                    <i class="fas fa-trash-alt mr-2"></i>Hapus Semua Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reset Date Range -->
+    <div id="resetDateRangeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header warning">
+                <h5>
+                    <i class="fas fa-calendar-times mr-2"></i>Konfirmasi Reset Data Rentang Tanggal
+                </h5>
+                <span class="close" onclick="closeModal('resetDateRangeModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>PERINGATAN:</strong> Tindakan ini akan menghapus data presensi untuk rentang tanggal yang dipilih!
+                </div>
+                
+                <p>Rentang tanggal: <strong id="dateRangeText"></strong></p>
+                <p>Untuk melanjutkan, masukkan password Anda:</p>
+                
+                <div class="form-group">
+                    <label for="resetDateRangePassword">Password:</label>
+                    <input type="password" class="form-control" id="resetDateRangePassword" placeholder="Masukkan password" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('resetDateRangeModal')">
+                    <i class="fas fa-times mr-2"></i>Batal
+                </button>
+                <button type="button" class="btn btn-warning" onclick="confirmResetDateRange()">
+                    <i class="fas fa-calendar-times mr-2"></i>Hapus Data Rentang Tanggal
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Location Information -->
     @if($location)
     <div class="row">
@@ -242,87 +345,5 @@
     @endif
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const toggleBtn = document.getElementById('toggleStatus');
-    const statusMessage = document.getElementById('statusMessage');
-    const markTidakHadirBtn = document.getElementById('markTidakHadirBtn');
-    const markTidakHadirMessage = document.getElementById('markTidakHadirMessage');
-
-    toggleBtn.addEventListener('click', function() {
-        toggleBtn.disabled = true;
-        toggleBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
-
-        fetch('/admin/toggle-status', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                statusMessage.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
-                
-                // Update button appearance
-                if (data.status) {
-                    toggleBtn.classList.remove('btn-success');
-                    toggleBtn.classList.add('btn-danger');
-                    toggleBtn.innerHTML = '<i class="fas fa-times mr-2"></i>Tutup Presensi';
-                } else {
-                    toggleBtn.classList.remove('btn-danger');
-                    toggleBtn.classList.add('btn-success');
-                    toggleBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Buka Presensi';
-                }
-            } else {
-                statusMessage.innerHTML = '<div class="alert alert-danger">Terjadi kesalahan</div>';
-            }
-        })
-        .catch(error => {
-            console.error('Error toggling status:', error);
-            statusMessage.innerHTML = '<div class="alert alert-danger">Terjadi kesalahan saat mengubah status</div>';
-        })
-        .finally(() => {
-            toggleBtn.disabled = false;
-        });
-    });
-
-    // Mark tidak_hadir button functionality
-    markTidakHadirBtn.addEventListener('click', function() {
-        if (confirm('Apakah Anda yakin ingin menandai semua siswa yang tidak hadir sebagai tidak hadir?')) {
-            markTidakHadirBtn.disabled = true;
-            markTidakHadirBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
-
-            fetch('/admin/mark-absent-as-tidak-hadir', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                }
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    markTidakHadirMessage.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
-                    // Reload page after 2 seconds to show updated statistics
-                    setTimeout(() => {
-                        location.reload();
-                    }, 2000);
-                } else {
-                    markTidakHadirMessage.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
-                }
-            })
-            .catch(error => {
-                console.error('Error marking tidak hadir:', error);
-                markTidakHadirMessage.innerHTML = '<div class="alert alert-danger">Terjadi kesalahan saat menandai tidak hadir</div>';
-            })
-            .finally(() => {
-                markTidakHadirBtn.disabled = false;
-                markTidakHadirBtn.innerHTML = '<i class="fas fa-times mr-2"></i>Tandai Siswa Tidak Hadir';
-            });
-        }
-    });
-});
-</script>
+<!-- JavaScript functionality is now handled by external file: admin-dashboard.js -->
 @endsection 
