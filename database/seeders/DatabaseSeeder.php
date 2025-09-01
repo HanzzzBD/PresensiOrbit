@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             SiswaSeeder::class,
             PresensiSeeder::class,
+            LocationSeeder::class,
+            PresensiStatusSeeder::class,
         ]);
     }
 }

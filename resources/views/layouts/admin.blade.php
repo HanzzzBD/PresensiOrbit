@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Admin Panel - ORBIT_4</title>
 
@@ -17,6 +18,7 @@
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/admin-dashboard.css') }}" rel="stylesheet">
     <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
 </head>
 
@@ -123,6 +125,7 @@
 
     <!-- Custom scripts for all pages-->
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
+    <script src="{{ asset('assets/js/admin-dashboard.js') }}"></script>
 
     <script>
     (function() {

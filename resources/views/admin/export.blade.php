@@ -67,8 +67,8 @@
                             </a>
                         </div>
                         <div class="col-md-3">
-                            <a href="{{ route('admin.export-attendance') }}?start_date={{ date('Y-m-01') }}&end_date={{ date('Y-m-d') }}" class="btn btn-secondary btn-block">
-                                <i class="fas fa-calendar-alt mr-2"></i>Bulan Ini
+                            <a href="{{ route('admin.export-attendance') }}?start_date={{ date('Y-m-01', strtotime('-1 month')) }}&end_date={{ date('Y-m-t', strtotime('-1 month')) }}" class="btn btn-secondary btn-block">
+                                <i class="fas fa-calendar-alt mr-2"></i>Bulan Lalu
                             </a>
                         </div>
                     </div>

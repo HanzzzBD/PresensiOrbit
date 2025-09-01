@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reset Functionality</title>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 5px;
+        }
+        .modal-header {
+            background-color: #dc3545;
+            color: white;
+            padding: 10px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 5px 5px 0 0;
+        }
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-warning { background-color: #ffc107; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Test Reset Functionality</h1>
+    
+    <button onclick="showResetAllModal()" class="btn btn-danger">Test Reset All Modal</button>
+    <button onclick="showResetDateRangeModal()" class="btn btn-warning">Test Date Range Modal</button>
+    
+    <!-- Modal Reset All Data -->
+    <div id="resetAllModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Konfirmasi Reset Semua Data
+                </h5>
+                <span class="close" onclick="closeModal('resetAllModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <strong>PERINGATAN KRITIS:</strong> Tindakan ini akan menghapus SEMUA data presensi!
+                </div>
+                
+                <p>Untuk melanjutkan, masukkan password admin Anda:</p>
+                
+                <div class="form-group">
+                    <label for="resetAllPassword">Password Admin:</label>
+                    <input type="password" id="resetAllPassword" placeholder="Masukkan password admin" required>
+                </div>
+            </div>
+            <div class="modal-footer" style="text-align: right; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('resetAllModal')">Batal</button>
+                <button type="button" class="btn btn-danger" onclick="confirmResetAll()">Hapus Semua Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reset Date Range -->
+    <div id="resetDateRangeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #ffc107;">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-calendar-times mr-2"></i>Konfirmasi Reset Data Rentang Tanggal
+                </h5>
+                <span class="close" onclick="closeModal('resetDateRangeModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <strong>PERINGATAN:</strong> Tindakan ini akan menghapus data presensi untuk rentang tanggal yang dipilih!
+                </div>
+                
+                <p>Rentang tanggal: <strong id="dateRangeText">24/08/2025 - 31/08/2025</strong></p>
+                <p>Untuk melanjutkan, masukkan password admin Anda:</p>
+                
+                <div class="form-group">
+                    <label for="resetDateRangePassword">Password Admin:</label>
+                    <input type="password" id="resetDateRangePassword" placeholder="Masukkan password admin" required>
+                </div>
+            </div>
+            <div class="modal-footer" style="text-align: right; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('resetDateRangeModal')">Batal</button>
+                <button type="button" class="btn btn-warning" onclick="confirmResetDateRange()">Hapus Data Rentang Tanggal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show modals for password confirmation
+        function showResetAllModal() {
+            console.log('showResetAllModal called');
+            document.getElementById('resetAllModal').style.display = 'block';
+        }
+
+        function showResetDateRangeModal() {
+            console.log('showResetDateRangeModal called');
+            document.getElementById('resetDateRangeModal').style.display = 'block';
+        }
+
+        // Close modals
+        function closeModal(modalId) {
+            console.log('closeModal called with:', modalId);
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Confirm reset operations with password
+        function confirmResetAll() {
+            const password = document.getElementById('resetAllPassword').value;
+            console.log('confirmResetAll called with password length:', password.length);
+            
+            if (!password) {
+                alert('Silakan masukkan password admin.');
+                return;
+            }
+
+            alert('Password diterima: ' + password + '\nIni adalah test, tidak ada operasi reset yang dilakukan.');
+            closeModal('resetAllModal');
+            document.getElementById('resetAllPassword').value = '';
+        }
+
+        function confirmResetDateRange() {
+            const password = document.getElementById('resetDateRangePassword').value;
+            console.log('confirmResetDateRange called with password length:', password.length);
+            
+            if (!password) {
+                alert('Silakan masukkan password admin.');
+                return;
+            }
+
+            alert('Password diterima: ' + password + '\nIni adalah test, tidak ada operasi reset yang dilakukan.');
+            closeModal('resetDateRangeModal');
+            document.getElementById('resetDateRangePassword').value = '';
+        }
+
+        // Add debugging
+        console.log('Test page loaded successfully');
+        console.log('Available functions:', {
+            showResetAllModal: typeof showResetAllModal,
+            showResetDateRangeModal: typeof showResetDateRangeModal,
+            confirmResetAll: typeof confirmResetAll,
+            confirmResetDateRange: typeof confirmResetDateRange,
+            closeModal: typeof closeModal
+        });
+    </script>
+</body>
+</html>
