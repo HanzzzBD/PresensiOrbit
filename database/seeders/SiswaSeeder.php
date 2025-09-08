@@ -37,7 +37,7 @@ class SiswaSeeder extends Seeder
             'nama_lengkap' => 'Hadrian Rangga',
             'kelas' => 'XII IPA 3',
             'no_hp' => '08123456787',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('2425120647'),
             'remember_token' => '',
         ]);
     }
