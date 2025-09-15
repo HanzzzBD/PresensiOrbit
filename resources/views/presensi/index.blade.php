@@ -203,6 +203,8 @@
     </button>
 </div>
 
+@push('scripts')
+<script src="{{ asset('assets/js/presensi.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const btnHadir = document.getElementById('btnHadir');
@@ -321,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
                 body: JSON.stringify({ lat: userLat, lng: userLng })
             })
@@ -370,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
                 body: JSON.stringify({ 
                     latitude: userLat, 
@@ -410,75 +412,9 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(checkStatus, 30000);
 });
 </script>
+@endpush
 
-<style>
-/* Location Permission Modal Styles */
-#locationPermissionModal .modal-content {
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-}
-
-#locationPermissionModal .modal-header {
-    border-radius: 15px 15px 0 0;
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-}
-
-#locationPermissionModal .modal-body {
-    padding: 2rem;
-}
-
-#locationPermissionModal .card {
-    transition: transform 0.2s ease;
-    cursor: pointer;
-}
-
-#locationPermissionModal .card:hover {
-    transform: translateY(-2px);
-}
-
-#locationPermissionModal .card.border-success {
-    border-color: #28a745 !important;
-}
-
-#locationPermissionModal .card.border-danger {
-    border-color: #dc3545 !important;
-}
-
-/* Location Denied Alert Styles */
-#locationDeniedAlert {
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-    border: none;
-    animation: slideInRight 0.5s ease;
-}
-
-#locationDeniedAlert.show {
-    display: block !important;
-}
-
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    #locationPermissionModal .modal-dialog {
-        margin: 1rem;
-    }
-    
-    #locationDeniedAlert {
-        right: 10px;
-        left: 10px;
-        max-width: none;
-    }
-}
-</style>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/presensi.css') }}">
+@endpush
 @endsection 

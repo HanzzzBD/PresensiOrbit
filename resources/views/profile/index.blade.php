@@ -106,7 +106,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="no_hp">Nomor HP</label>
+                            <label for="no_hp" placeholder="Masukkan Nomor HP">Nomor HP</label>
                             <input type="text" class="form-control @error('no_hp') is-invalid @enderror" 
                                    id="no_hp" name="no_hp" 
                                    value="{{ old('no_hp', $user->no_hp) }}" required>
@@ -160,6 +160,7 @@
                         </div>
                     </div>
                     @push('scripts')
+                    <script src="{{ asset('assets/js/profile.js') }}"></script>
                     <script>
                         document.addEventListener('DOMContentLoaded', function(){
                             var input = document.getElementById('avatar');
@@ -171,34 +172,8 @@
                             var defaultAvatar = "{{ $defaultAvatar }}";
                             var currentAvatar = "{{ $user->avatar ? asset('storage/'.$user->avatar) : $defaultAvatar }}";
 
-                            function triggerPicker(){ input && input.click(); }
-                            var ua = navigator.userAgent || '';
-                            var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
-                            if(btnChange){
-                                btnChange.addEventListener('click', function(){
-                                    if(!input){ return; }
-                                    // On mobile: open gallery/file manager (no camera capture)
-                                    if(isMobile){
-                                        try {
-                                            input.setAttribute('accept', 'image/*');
-                                            input.removeAttribute('capture');
-                                        } catch(e) {}
-                                    }
-                                    input.click();
-                                });
-                            }
-                            if(btnPick){
-                                btnPick.addEventListener('click', function(){
-                                    if(!input){ return; }
-                                    // On mobile: force camera capture
-                                    if(isMobile){
-                                        try {
-                                            input.setAttribute('accept', 'image/*');
-                                            input.setAttribute('capture', 'environment');
-                                        } catch(e) {}
-                                    }
-                                    input.click();
-                                });
+                            if(window.ProfilePage){
+                                window.ProfilePage.init({ input: input, preview: preview, hiddenRemove: hiddenRemove, btnChange: btnChange, btnPick: btnPick, btnRemove: btnRemove, defaultAvatar: defaultAvatar, currentAvatar: currentAvatar });
                             }
 
                             if(btnRemove){
@@ -219,79 +194,7 @@
                                 });
                             }
 
-                            // Load Cropper.js CSS/JS dynamically
-                            function ensureCropperLoaded(cb){
-                                var existing = window.Cropper;
-                                if(existing){ cb(); return; }
-                                var link = document.createElement('link');
-                                link.rel = 'stylesheet';
-                                link.href = 'https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css';
-                                document.head.appendChild(link);
-                                var script = document.createElement('script');
-                                script.src = 'https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js';
-                                script.onload = cb;
-                                document.body.appendChild(script);
-                            }
-
-                            var cropper = null;
-                            var cropImg = document.getElementById('cropImage');
-                            var btnApplyCrop = document.getElementById('btnApplyCrop');
-                            var $cropModal = $('#cropModal');
-
-                            function openCropper(file){
-                                var url = URL.createObjectURL(file);
-                                cropImg.src = url;
-                                $cropModal.modal('show');
-                                ensureCropperLoaded(function(){
-                                    if(cropper){ cropper.destroy(); }
-                                    cropper = new window.Cropper(cropImg, {
-                                        aspectRatio: 1,
-                                        viewMode: 1,
-                                        dragMode: 'move',
-                                        autoCropArea: 1,
-                                        background: false,
-                                        responsive: true,
-                                        checkOrientation: true
-                                    });
-                                });
-                            }
-
-                            if(input){
-                                input.addEventListener('change', function(){
-                                    const file = this.files && this.files[0];
-                                    if(file){
-                                        hiddenRemove.value = '0';
-                                        if(btnRemove) btnRemove.classList.remove('active');
-                                        if(btnRemove) btnRemove.disabled = false;
-                                        // Open cropper instead of directly previewing
-                                        openCropper(file);
-                                    }
-                                });
-                            }
-
-                            if(btnApplyCrop){
-                                btnApplyCrop.addEventListener('click', function(){
-                                    if(!cropper) return;
-                                    var canvas = cropper.getCroppedCanvas({
-                                        imageSmoothingEnabled: true,
-                                        imageSmoothingQuality: 'high'
-                                    });
-                                    canvas.toBlob(function(blob){
-                                        if(!blob) return;
-                                        var croppedFile = new File([blob], 'avatar.jpg', { type: 'image/jpeg', lastModified: Date.now() });
-                                        var dt = new DataTransfer();
-                                        dt.items.add(croppedFile);
-                                        input.files = dt.files;
-                                        // Update preview
-                                        preview.src = URL.createObjectURL(croppedFile);
-                                        // Close modal and cleanup
-                                        $cropModal.modal('hide');
-                                        cropper.destroy();
-                                        cropper = null;
-                                        cropImg.src = '';
-                                    }, 'image/jpeg', 0.9);
-                                });
-                            }
+                            if(window.ProfilePage){ window.ProfilePage.bindCropper(); }
 
                             // Re-render gender hint
                             var selGender = document.getElementById('gender');

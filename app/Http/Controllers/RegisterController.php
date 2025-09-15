@@ -22,7 +22,6 @@ class RegisterController extends Controller
             'nama_lengkap' => 'required|string|max:255',
             'kelas' => 'required|string|max:50',
             'divisi' => 'nullable|in:RPL,TKJ,MM',
-            'no_hp' => 'required|string|max:15',
             'gender' => 'nullable|in:L,P',
             'password' => 'required|string|min:6|confirmed',
         ], [
@@ -32,7 +31,6 @@ class RegisterController extends Controller
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
             'kelas.required' => 'Kelas wajib diisi',
             'divisi.in' => 'Divisi harus salah satu dari: RPL, TKJ, MM',
-            'no_hp.required' => 'Nomor HP wajib diisi',
             'gender.in' => 'Gender harus L atau P',
             'password.required' => 'Password wajib diisi',
             'password.min' => 'Password minimal 6 karakter',
