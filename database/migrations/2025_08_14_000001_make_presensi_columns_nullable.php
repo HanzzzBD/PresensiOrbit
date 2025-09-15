@@ -12,10 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Use raw SQL to avoid requiring doctrine/dbal on production
-        DB::statement('ALTER TABLE presensi MODIFY `time` TIME NULL');
-        DB::statement('ALTER TABLE presensi MODIFY `latitude` DECIMAL(10,8) NULL');
-        DB::statement('ALTER TABLE presensi MODIFY `longitude` DECIMAL(11,8) NULL');
+        // No-op: handled by 2025_08_06_045542_update_presensi_table_allow_null_time.php
     }
 
     /**
@@ -23,9 +20,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement('ALTER TABLE presensi MODIFY `time` TIME NOT NULL');
-        DB::statement('ALTER TABLE presensi MODIFY `latitude` DECIMAL(10,8) NOT NULL');
-        DB::statement('ALTER TABLE presensi MODIFY `longitude` DECIMAL(11,8) NOT NULL');
+        // No-op: reverse is managed by 2025_08_06_045542_update_presensi_table_allow_null_time.php
     }
 };
 
