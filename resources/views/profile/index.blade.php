@@ -53,7 +53,7 @@
                                     <button type="button" id="btnPickAvatar" class="avatar-btn"><i class="fas fa-camera"></i></button>
                                 </div>
                                 <div>
-                                    <input type="file" name="avatar" id="avatar" accept="image/*" class="d-none @error('avatar') is-invalid @enderror">
+                                    <input type="file" name="avatar" id="avatar" accept="image/*" capture="environment" class="d-none @error('avatar') is-invalid @enderror">
                                     <div class="btn-group mb-2" role="group">
                                         <button type="button" id="btnChangeAvatar" class="btn btn-primary btn-sm"><i class="fas fa-upload mr-1"></i>Ubah Foto</button>
                                         <button type="button" id="btnRemoveAvatar" class="btn btn-outline-danger btn-sm" {{ $user->avatar ? '' : 'disabled' }}><i class="fas fa-trash mr-1"></i>Hapus</button>
@@ -106,7 +106,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="no_hp">Nomor HP</label>
+                            <label for="no_hp" placeholder="Masukkan Nomor HP">Nomor HP</label>
                             <input type="text" class="form-control @error('no_hp') is-invalid @enderror" 
                                    id="no_hp" name="no_hp" 
                                    value="{{ old('no_hp', $user->no_hp) }}" required>
@@ -136,7 +136,31 @@
                             </a>
                         </div>
                     </form>
+
+                    <!-- Crop Modal -->
+                    <div class="modal fade" id="cropModal" tabindex="-1" role="dialog" aria-labelledby="cropModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 520px;">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="cropModalLabel">Potong Gambar</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div style="width:100%; max-height:60vh; overflow:hidden;">
+                                        <img id="cropImage" alt="Preview" style="max-width:100%; display:block;" />
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelCrop">Batal</button>
+                                    <button type="button" class="btn btn-primary" id="btnApplyCrop">Simpan Potongan</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     @push('scripts')
+                    <script src="{{ asset('assets/js/profile.js') }}"></script>
                     <script>
                         document.addEventListener('DOMContentLoaded', function(){
                             var input = document.getElementById('avatar');
@@ -148,21 +172,8 @@
                             var defaultAvatar = "{{ $defaultAvatar }}";
                             var currentAvatar = "{{ $user->avatar ? asset('storage/'.$user->avatar) : $defaultAvatar }}";
 
-                            function triggerPicker(){ input && input.click(); }
-                            if(btnChange) btnChange.addEventListener('click', triggerPicker);
-                            if(btnPick) btnPick.addEventListener('click', triggerPicker);
-
-                            if(input){
-                                input.addEventListener('change', function(){
-                                    const file = this.files && this.files[0];
-                                    if(file){
-                                        const url = URL.createObjectURL(file);
-                                        preview.src = url;
-                                        hiddenRemove.value = '0';
-                                        if(btnRemove) btnRemove.classList.remove('active');
-                                        if(btnRemove) btnRemove.disabled = false;
-                                    }
-                                });
+                            if(window.ProfilePage){
+                                window.ProfilePage.init({ input: input, preview: preview, hiddenRemove: hiddenRemove, btnChange: btnChange, btnPick: btnPick, btnRemove: btnRemove, defaultAvatar: defaultAvatar, currentAvatar: currentAvatar });
                             }
 
                             if(btnRemove){
@@ -183,7 +194,9 @@
                                 });
                             }
 
-                            // Render selected gender hint
+                            if(window.ProfilePage){ window.ProfilePage.bindCropper(); }
+
+                            // Re-render gender hint
                             var selGender = document.getElementById('gender');
                             var hint = document.getElementById('genderSelectedHint');
                             var label = document.getElementById('genderSelectedLabel');

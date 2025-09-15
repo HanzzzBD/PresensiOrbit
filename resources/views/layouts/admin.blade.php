@@ -127,31 +127,7 @@
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
     <script src="{{ asset('assets/js/admin-dashboard.js') }}"></script>
 
-    <script>
-    (function() {
-        const STORAGE_KEY = 'theme';
-        function applyMode(mode) {
-            const isDark = mode === 'dark';
-            document.body.classList.toggle('dark-mode', isDark);
-            var icon = document.getElementById('darkModeIcon');
-            if (icon) {
-                icon.classList.toggle('fa-sun', isDark);
-                icon.classList.toggle('fa-moon', !isDark);
-            }
-        }
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const saved = localStorage.getItem(STORAGE_KEY) || (prefersDark ? 'dark' : 'light');
-        applyMode(saved);
-        var btn = document.getElementById('toggleDarkMode');
-        if (btn) {
-            btn.addEventListener('click', function() {
-                const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
-                localStorage.setItem(STORAGE_KEY, next);
-                applyMode(next);
-            });
-        }
-    })();
-    </script>
+    <script src="{{ asset('assets/js/admin-theme-toggle.js') }}"></script>
 
     <!-- Rely on sb-admin-2 script to handle all sidebar toggles (including #sidebarToggleTopFloat) -->
 
