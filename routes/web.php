@@ -17,24 +17,22 @@ Route::middleware(['guest.siswa'])->group(function(){
         return view('auth.login');
     });
     Route::post('/proseslogin', [AuthController::class, 'proseslogin'] );
-    Route::get('/register', [RegisterController::class, 'showRegisterForm'] );
-    Route::post('/register', [RegisterController::class, 'register'] );
 });
 
 Route::middleware(['auth.siswa'])->group(function(){
     Route::get('/dashboard', [DashboardController::class, 'index'] )->name('index');
     Route::get('/proseslogout', [AuthController::class, 'proseslogout'])->name('siswa.logout');
-    
+
     // Presensi routes
     Route::get('/presensi', [PresensiController::class, 'index'])->name('presensi.index');
     Route::get('/check-status', [PresensiController::class, 'checkStatus'])->name('presensi.check-status');
     Route::post('/check-location', [PresensiController::class, 'checkLocation'])->name('presensi.check-location');
     Route::post('/submit-presensi', [PresensiController::class, 'submit'])->name('presensi.submit');
-    
+
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    
+
     // Riwayat Presensi routes
     Route::get('/riwayat-presensi', [RiwayatPresensiController::class, 'index'])->name('riwayat-presensi.index');
 });
