@@ -17,6 +17,8 @@ Route::middleware(['guest.siswa'])->group(function(){
         return view('auth.login');
     });
     Route::post('/proseslogin', [AuthController::class, 'proseslogin'] );
+    Route::get('/register', [RegisterController::class, 'showRegisterForm'] );
+    Route::post('/register', [RegisterController::class, 'register'] );
 });
 
 Route::middleware(['auth.siswa'])->group(function(){

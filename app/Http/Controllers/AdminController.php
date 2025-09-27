@@ -27,7 +27,7 @@ class AdminController extends Controller
         $todayAttendance = Presensi::where('date', now()->toDateString())->count();
         $todayHadir = Presensi::where('date', now()->toDateString())->where('status', 'hadir')->count();
         $todayTidakHadir = Presensi::where('date', now()->toDateString())->where('status', 'tidak_hadir')->count();
-        
+
         return view('admin.dashboard', compact('status', 'location', 'totalSiswa', 'todayAttendance', 'todayHadir', 'todayTidakHadir'));
     }
 
@@ -35,7 +35,7 @@ class AdminController extends Controller
     {
         try {
             Log::info('Toggle status started');
-            
+
             $status = PresensiStatus::first();
             if (!$status) {
                 Log::error('PresensiStatus not found');
@@ -44,19 +44,19 @@ class AdminController extends Controller
                     'message' => 'Status presensi tidak ditemukan'
                 ]);
             }
-            
+
             $newStatus = !$status->status;
             Log::info('Current status: ' . ($status->status ? 'true' : 'false') . ', New status: ' . ($newStatus ? 'true' : 'false'));
-            
+
             // If closing attendance, mark absent students as tidak_hadir
             if (!$newStatus) {
                 Log::info('Closing attendance, marking absent students');
                 $this->markAbsentStudentsAsTidakHadir();
             }
-            
+
             $status->update(['status' => $newStatus]);
             Log::info('Status updated successfully');
-            
+
             return response()->json([
                 'success' => true,
                 'status' => $status->status,
@@ -65,7 +65,7 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in toggleStatus: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat mengubah status: ' . $e->getMessage()
@@ -76,10 +76,10 @@ class AdminController extends Controller
     private function markAbsentStudentsAsTidakHadir()
     {
         $today = now()->toDateString();
-        
+
         // Get all students
         $allStudents = siswa::all();
-        
+
         foreach ($allStudents as $student) {
             // Create record only if not exists; safe for concurrent runs
             Presensi::firstOrCreate(
@@ -101,11 +101,11 @@ class AdminController extends Controller
     public function attendanceList(Request $request)
     {
         $query = Presensi::with('siswa');
-        
+
         // Filter by date
         $selectedDate = $request->filled('date') ? $request->date : now()->toDateString();
         $query->where('date', $selectedDate);
-        
+
         // Filter by student name
         if ($request->filled('search')) {
             $query->whereHas('siswa', function($q) use ($request) {
@@ -117,20 +117,20 @@ class AdminController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        
+
         $attendances = $query->orderBy('date', 'desc')
                            ->orderBy('time', 'desc')
                            ->get();
-        
+
         // Get all students for alfa marking
         $allStudents = siswa::orderBy('nama_lengkap')->get();
-        
+
         // Create a collection of all students with their attendance status
         $allStudentsWithAttendance = collect();
-        
+
         foreach ($allStudents as $student) {
             $attendance = $attendances->where('email', $student->email)->first();
-            
+
             if (!$attendance) {
                 // Student hasn't attended yet, create a placeholder
                 $attendance = new Presensi([
@@ -140,21 +140,38 @@ class AdminController extends Controller
                     'time' => null,
                     'latitude' => null,
                     'longitude' => null,
+                    'distance_meters' => null,
                     'status' => 'belum_hadir',
                 ]);
                 $attendance->siswa = $student;
+            } else {
+                // Calculate distance if not already stored and attendance has coordinates
+                if (is_null($attendance->distance_meters) && $attendance->latitude && $attendance->longitude) {
+                    $location = \App\Models\Location::first();
+                    if ($location) {
+                        $distance = \App\Http\Controllers\PresensiController::calculateDistance(
+                            $attendance->latitude,
+                            $attendance->longitude,
+                            $location->latitude,
+                            $location->longitude
+                        );
+                        $attendance->distance_meters = round($distance, 2);
+                        // Update the database record
+                        $attendance->save();
+                    }
+                }
             }
-            
+
             $allStudentsWithAttendance->push($attendance);
         }
-        
+
         // Apply search filter to the collection
         if ($request->filled('search')) {
             $allStudentsWithAttendance = $allStudentsWithAttendance->filter(function ($attendance) use ($request) {
                 return stripos($attendance->siswa->nama_lengkap, $request->search) !== false;
             });
         }
-        
+
         // Apply status filter to the collection
         if ($request->filled('status')) {
             if ($request->status === 'belum_hadir') {
@@ -167,7 +184,7 @@ class AdminController extends Controller
                 });
             }
         }
-        
+
         // Prepare summary counts (independent of current page)
         $totalHadirCount = $allStudentsWithAttendance->where('status', 'hadir')->count();
         $totalTidakHadirCount = $allStudentsWithAttendance->where('status', 'tidak_hadir')->count();
@@ -183,7 +200,7 @@ class AdminController extends Controller
             $currentPage,
             ['path' => request()->url(), 'query' => request()->query()]
         );
-        
+
         return view(
             'admin.attendance-list',
             compact(
@@ -297,34 +314,34 @@ class AdminController extends Controller
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
         $status = $request->get('status');
-        
+
         $filename = 'presensi_' . date('Y-m-d_H-i-s') . '.xlsx';
-        
+
         if ($startDate && $endDate) {
             $filename = 'presensi_' . $startDate . '_to_' . $endDate . '.xlsx';
         }
-        
+
         if ($status) {
             $filename = 'presensi_' . $status . '_' . date('Y-m-d_H-i-s') . '.xlsx';
         }
-        
+
         return Excel::download(new PresensiExport($startDate, $endDate, $status), $filename);
     }
 
     public function markAbsentAsTidakHadir(Request $request)
     {
         $date = $request->get('date', now()->toDateString());
-        
+
         // Get all students
         $allStudents = siswa::all();
         $markedCount = 0;
-        
+
         foreach ($allStudents as $student) {
             // Check if student already has attendance record for the date
             $existingAttendance = Presensi::where('email', $student->email)
                 ->where('date', $date)
                 ->first();
-            
+
             // If no attendance record exists, mark as tidak_hadir
             if (!$existingAttendance) {
                 Presensi::create([
@@ -336,11 +353,11 @@ class AdminController extends Controller
                     'longitude' => null,
                     'status' => 'tidak_hadir',
                 ]);
-                
+
                 $markedCount++;
             }
         }
-        
+
         return response()->json([
             'success' => true,
             'message' => "Berhasil menandai {$markedCount} siswa sebagai tidak hadir untuk tanggal {$date}"
@@ -371,7 +388,7 @@ class AdminController extends Controller
         $studentsWithStats = $students->map(function ($student) use ($request) {
             $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
             $endDate = $request->get('end_date', now()->toDateString());
-            
+
             // Calendar weeks in range (unchanged display)
             $start = \Carbon\Carbon::parse($startDate)->startOfWeek(\Carbon\Carbon::THURSDAY);
             $end = \Carbon\Carbon::parse($endDate)->endOfWeek(\Carbon\Carbon::WEDNESDAY);
@@ -379,11 +396,11 @@ class AdminController extends Controller
 
             // Daily counts (kept for columns)
             $totalDays = \Carbon\Carbon::parse($startDate)->diffInDays(\Carbon\Carbon::parse($endDate)) + 1;
-            
+
             $hadirCount = $student->presensi->where('status', 'hadir')->count();
             $tidakHadirCount = $student->presensi->where('status', 'tidak_hadir')->count();
             $belumHadirCount = $totalDays - $hadirCount - $tidakHadirCount;
-            
+
             // Weekly percentage: only weeks that have any record (hadir/tidak_hadir)
             // Convert to base collections/arrays to avoid Eloquent collection merge expecting models
             $weeksPresent = $student->presensi
@@ -403,7 +420,7 @@ class AdminController extends Controller
             $weeksWithAnyRecord = count(array_unique(array_merge($weeksPresent, $weeksAbsent)));
 
             $attendancePercentage = $weeksWithAnyRecord > 0 ? (int) round((count($weeksPresent) / $weeksWithAnyRecord) * 100) : 0;
-            
+
             return [
                 'student' => $student,
                 'total_weeks' => (int) $totalWeeks,
@@ -496,20 +513,20 @@ class AdminController extends Controller
         ]);
 
         $student = siswa::where('email', $email)->firstOrFail();
-        
+
         $data = $request->only(['nama_lengkap', 'email', 'kelas', 'divisi', 'gender']);
-        
+
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             // Delete old avatar if exists
             if ($student->avatar && file_exists(storage_path('app/public/' . $student->avatar))) {
                 unlink(storage_path('app/public/' . $student->avatar));
             }
-            
+
             $avatarPath = $request->file('avatar')->store('avatars', 'public');
             $data['avatar'] = $avatarPath;
         }
-        
+
         $student->update($data);
 
         return redirect()->route('admin.students')->with('success', 'Data siswa berhasil diperbarui');
@@ -665,20 +682,20 @@ class AdminController extends Controller
             // Get date range if provided
             $startDate = $request->get('start_date');
             $endDate = $request->get('end_date');
-            
+
             if ($startDate && $endDate) {
                 $start = Carbon::parse($startDate);
                 $end = Carbon::parse($endDate);
-                
+
                 // Delete records within the specified range
                 $deletedCount = Presensi::whereBetween('date', [$start->toDateString(), $end->toDateString()])->delete();
-                
+
                 return redirect()->back()->with('success', "Berhasil menghapus {$deletedCount} data presensi dari {$start->toDateString()} sampai {$end->toDateString()}. Data presensi telah direset menjadi 0.");
             } else {
                 // Delete all attendance records
                 $deletedCount = Presensi::count();
                 Presensi::truncate();
-                
+
                 return redirect()->back()->with('success', "Berhasil menghapus semua data presensi ({$deletedCount} records). Data presensi telah direset menjadi 0.");
             }
         } catch (\Throwable $e) {
@@ -693,7 +710,7 @@ class AdminController extends Controller
     private function verifyAdminPassword(Request $request): bool
     {
         $password = $request->get('admin_password');
-        
+
         if (!$password) {
             Log::warning('No admin password provided for critical operation');
             return false;
@@ -708,7 +725,7 @@ class AdminController extends Controller
 
         $isValid = Hash::check($password, $admin->password);
         Log::info('Admin password verification result: ' . ($isValid ? 'valid' : 'invalid'));
-        
+
         return $isValid;
     }
-} 
+}
