@@ -17,8 +17,8 @@ Route::middleware(['guest.siswa'])->group(function(){
         return view('auth.login');
     });
     Route::post('/proseslogin', [AuthController::class, 'proseslogin'] );
-    Route::get('/register', [RegisterController::class, 'showRegisterForm'] );
     Route::post('/register', [RegisterController::class, 'register'] );
+
 });
 
 Route::middleware(['auth.siswa'])->group(function(){
@@ -46,7 +46,6 @@ Route::prefix('admin')->group(function(){
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 });
 
-// Admin routes (protected by admin authentication)
 Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('admin.register');
     Route::post('/register', [RegisterController::class, 'register'])->name('admin.register.post');
