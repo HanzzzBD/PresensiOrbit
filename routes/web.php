@@ -70,4 +70,8 @@ Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     Route::post('/reset/day/{action}', [AdminController::class, 'resetPresensiDay'])->name('admin.reset.day');
     Route::post('/reset/week/{action}', [AdminController::class, 'resetPresensiWeek'])->name('admin.reset.week');
     Route::post('/reset-all-to-zero', [AdminController::class, 'resetAllPresensiToZero'])->name('admin.reset.all-to-zero');
+
+    // Reset logs
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('admin.activity-logs');
+    Route::get('/reset-logs', [AdminController::class, 'resetLogs'])->name('admin.reset-logs');
 });

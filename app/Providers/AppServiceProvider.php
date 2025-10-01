@@ -22,5 +22,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Use Bootstrap pagination views for consistent styling
         Paginator::useBootstrap();
+
+        // Ensure PHP runtime timezone aligns with application timezone
+        \date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
     }
 }
