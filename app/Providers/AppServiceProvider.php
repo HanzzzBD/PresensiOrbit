@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,5 +29,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Configure remember token lifetime (30 days)
         config(['auth.remember_token_lifetime' => 60 * 24 * 30]); // 30 days in minutes
+
+        // Force HTTPS di Production
+        if($this->app->environment('production')) {
+            URL::forceScheme('https');
+        };
+        
     }
 }
