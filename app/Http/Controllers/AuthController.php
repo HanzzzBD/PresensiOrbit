@@ -49,7 +49,7 @@ class AuthController extends Controller
                 'remember' => $remember,
                 'remember_token' => $remember ? 'set' : 'not_set'
             ]);
-            
+
             return redirect('/dashboard');
         }
 

@@ -10,13 +10,13 @@ use Illuminate\Notifications\Notifiable;
 class siswa extends Authenticatable
 {
     use HasFactory, Notifiable;
-    
+
     protected $table = 'siswa';
     protected $primaryKey = 'email';
     public $timestamps = false;
     public $incrementing = false;
     protected $keyType = 'string';
-    
+
     protected $fillable = [
         'email',
         'nama_lengkap',
