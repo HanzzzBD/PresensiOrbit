@@ -50,8 +50,11 @@ window.ProfilePage = (function(){
             var file = this.files && this.files[0];
             if(file){
                 state.hiddenRemove.value = '0';
-                if(state.btnRemove) state.btnRemove.classList.remove('active');
-                if(state.btnRemove) state.btnRemove.disabled = false;
+                if(state.btnRemove) {
+                    state.btnRemove.classList.remove('active');
+                    state.btnRemove.disabled = false;
+                    state.btnRemove.innerHTML = '<i class="fas fa-trash mr-1"></i>Hapus';
+                }
                 openCropper(file);
             }
         });
@@ -91,12 +94,14 @@ window.ProfilePage = (function(){
             state.btnRemove.addEventListener('click', function(){
                 var isActive = this.classList.contains('active');
                 if(!isActive){
+                    // Set to default avatar and mark for removal
                     state.preview.src = state.defaultAvatar;
                     state.hiddenRemove.value = '1';
                     if(state.input) state.input.value = '';
                     this.classList.add('active');
                     this.innerHTML = '<i class="fas fa-undo mr-1"></i>Batal Hapus';
                 } else {
+                    // Cancel removal - restore current avatar
                     state.preview.src = state.currentAvatar;
                     state.hiddenRemove.value = '0';
                     this.classList.remove('active');
@@ -125,6 +130,13 @@ window.ProfilePage = (function(){
                     dt.items.add(croppedFile);
                     state.input.files = dt.files;
                     state.preview.src = URL.createObjectURL(croppedFile);
+                    // Reset remove avatar flag when new image is selected
+                    if(state.hiddenRemove) state.hiddenRemove.value = '0';
+                    // Reset remove button state
+                    if(state.btnRemove) {
+                        state.btnRemove.classList.remove('active');
+                        state.btnRemove.innerHTML = '<i class="fas fa-trash mr-1"></i>Hapus';
+                    }
                     state.$cropModal.modal('hide');
                     state.cropper.destroy();
                     state.cropper = null;

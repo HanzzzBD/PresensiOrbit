@@ -14,7 +14,7 @@ class PresensiController extends Controller
     {
         $status = PresensiStatus::first();
         $location = Location::first();
-        
+
         return view('presensi.index', compact('status', 'location'));
     }
 
@@ -32,7 +32,7 @@ class PresensiController extends Controller
         ]);
 
         $location = Location::first();
-        
+
         if (!$location) {
             return response()->json(['withinRadius' => false, 'message' => 'Lokasi presensi belum dikonfigurasi']);
         }
@@ -100,6 +100,7 @@ class PresensiController extends Controller
             'time' => now()->toTimeString(),
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
+            'distance_meters' => $distance ?? null,
             'status' => 'hadir',
         ]);
 

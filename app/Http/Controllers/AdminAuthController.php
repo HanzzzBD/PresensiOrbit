@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use App\Models\Admin;
 
 class AdminAuthController extends Controller
@@ -23,6 +24,12 @@ class AdminAuthController extends Controller
         $credentials = $request->only('username', 'password');
         $remember = $request->boolean('remember');
 
+        // Log admin login attempt
+        Log::info('Admin login attempt', [
+            'username' => $request->username,
+            'remember' => $remember
+        ]);
+
         if (Auth::guard('admin')->attempt($credentials, $remember)) {
             $admin = Auth::guard('admin')->user();
             
@@ -30,6 +37,13 @@ class AdminAuthController extends Controller
                 Auth::guard('admin')->logout();
                 return back()->withErrors(['username' => 'Akun admin telah dinonaktifkan']);
             }
+
+            // Log successful admin login
+            Log::info('Admin login successful', [
+                'username' => $admin->username,
+                'remember' => $remember,
+                'remember_token' => $remember ? 'set' : 'not_set'
+            ]);
 
             $request->session()->regenerate();
             return redirect()->intended('/admin/dashboard');

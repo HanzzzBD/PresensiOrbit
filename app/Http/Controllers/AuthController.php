@@ -6,6 +6,7 @@ use App\Models\siswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 
 class AuthController extends Controller
@@ -17,6 +18,12 @@ class AuthController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+
+        // Log remember me status for debugging
+        Log::info('Login attempt', [
+            'email' => $request->email,
+            'remember' => $remember
+        ]);
 
         // Check email existence first for granular error
         $user = siswa::where('email', $request->email)->first();
@@ -35,6 +42,14 @@ class AuthController extends Controller
 
         // Both valid → attempt login to respect remember, guards, etc.
         if (Auth::guard('siswa')->attempt(['email' => $request->email, 'password' => $request->password], $remember)) {
+            // Log successful login with remember token info
+            $user = Auth::guard('siswa')->user();
+            Log::info('Login successful', [
+                'email' => $user->email,
+                'remember' => $remember,
+                'remember_token' => $remember ? 'set' : 'not_set'
+            ]);
+            
             return redirect('/dashboard');
         }
 

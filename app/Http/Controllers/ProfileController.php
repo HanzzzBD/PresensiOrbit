@@ -28,7 +28,7 @@ class ProfileController extends Controller
             'divisi' => 'nullable|in:RPL,TKJ,MM',
             'no_hp' => 'required|string|max:15',
             'gender' => 'nullable|in:L,P',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'remove_avatar' => 'nullable|boolean',
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi',
@@ -38,7 +38,7 @@ class ProfileController extends Controller
             'gender.in' => 'Gender harus Laki laki atau Perempuan',
             'avatar.image' => 'File foto harus berupa gambar',
             'avatar.mimes' => 'Format yang didukung: jpeg, png, jpg, webp',
-            'avatar.max' => 'Ukuran foto maksimal 2MB',
+            'avatar.max' => 'Ukuran foto maksimal 10MB',
         ]);
 
         // Update data user
@@ -52,8 +52,8 @@ class ProfileController extends Controller
 
         // Handle avatar upload if provided
         if ($request->hasFile('avatar')) {
-            // delete old if exists
-            if (!empty($user->avatar) && Storage::disk('public')->exists($user->avatar)) {
+            // delete old avatar if exists and it's not a default avatar
+            if (!empty($user->avatar) && $this->isNotDefaultAvatar($user->avatar) && Storage::disk('public')->exists($user->avatar)) {
                 Storage::disk('public')->delete($user->avatar);
             }
             $path = $request->file('avatar')->store('avatars', 'public');
@@ -62,7 +62,8 @@ class ProfileController extends Controller
 
         // Handle remove avatar (only if no new file uploaded)
         if (!$request->hasFile('avatar') && $request->boolean('remove_avatar')) {
-            if (!empty($user->avatar) && Storage::disk('public')->exists($user->avatar)) {
+            // Only delete if it's not a default avatar
+            if (!empty($user->avatar) && $this->isNotDefaultAvatar($user->avatar) && Storage::disk('public')->exists($user->avatar)) {
                 Storage::disk('public')->delete($user->avatar);
             }
             $updateData['avatar'] = null;
@@ -75,5 +76,15 @@ class ProfileController extends Controller
         $user->save();
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    /**
+     * Check if the avatar is not a default avatar
+     */
+    private function isNotDefaultAvatar($avatar)
+    {
+        // Default avatars are stored in assets/img/ not in storage
+        // If avatar contains 'assets/img/' it's a default avatar
+        return !str_contains($avatar, 'assets/img/');
     }
 } 
