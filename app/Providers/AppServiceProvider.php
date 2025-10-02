@@ -31,5 +31,8 @@ class AppServiceProvider extends ServiceProvider
         }
         // Ensure PHP runtime timezone aligns with application timezone
         \date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
+
+        // Configure remember token lifetime (30 days)
+        config(['auth.remember_token_lifetime' => 60 * 24 * 30]); // 30 days in minutes
     }
 }

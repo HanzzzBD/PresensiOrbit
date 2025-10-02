@@ -9,11 +9,13 @@ use Illuminate\Notifications\Notifiable;
 
 class siswa extends Authenticatable
 {
+    use HasFactory, Notifiable;
     
     protected $table = 'siswa';
     protected $primaryKey = 'email';
     public $timestamps = false;
     public $incrementing = false;
+    protected $keyType = 'string';
     
     protected $fillable = [
         'email',
@@ -27,9 +29,9 @@ class siswa extends Authenticatable
         'avatar',
     ];
 
-
     protected $hidden = [
         'password',
+        'remember_token',
     ];
 
     protected function casts(): array
@@ -40,7 +42,29 @@ class siswa extends Authenticatable
         ];
     }
 
-    // Use default remember token behavior from Authenticatable
+    /**
+     * Get the column name for the "remember me" token.
+     */
+    public function getRememberTokenName()
+    {
+        return 'remember_token';
+    }
+
+    /**
+     * Get the token value for the "remember me" session.
+     */
+    public function getRememberToken()
+    {
+        return $this->{$this->getRememberTokenName()};
+    }
+
+    /**
+     * Set the token value for the "remember me" session.
+     */
+    public function setRememberToken($value)
+    {
+        $this->{$this->getRememberTokenName()} = $value;
+    }
 
     public function presensi()
     {
