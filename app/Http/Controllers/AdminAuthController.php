@@ -32,7 +32,7 @@ class AdminAuthController extends Controller
 
         if (Auth::guard('admin')->attempt($credentials, $remember)) {
             $admin = Auth::guard('admin')->user();
-            
+
             if (!$admin->is_active) {
                 Auth::guard('admin')->logout();
                 return back()->withErrors(['username' => 'Akun admin telah dinonaktifkan']);
@@ -59,14 +59,14 @@ class AdminAuthController extends Controller
         Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect('/admin/login');
     }
 
     public function dashboard()
     {
         $admin = Auth::guard('admin')->user();
-        
+
         // Get statistics for admin dashboard
         $totalSiswa = \App\Models\siswa::count();
         $todayAttendance = \App\Models\Presensi::whereDate('date', today())->count();
