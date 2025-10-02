@@ -10,7 +10,7 @@ class Presensi extends Model
     use HasFactory;
 
     protected $table = 'presensi_new';
-    
+
     protected $fillable = [
         'email',
         'date',
@@ -18,6 +18,7 @@ class Presensi extends Model
         'kelas',
         'latitude',
         'longitude',
+        'distance_meters',
         'status',
     ];
 
@@ -32,4 +33,4 @@ class Presensi extends Model
     {
         return $this->belongsTo(siswa::class, 'email', 'email');
     }
-} 
+}

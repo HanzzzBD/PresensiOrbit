@@ -38,7 +38,7 @@ class RegisterController extends Controller
         ]);
 
         // Buat user baru
-        siswa::create([
+        $student = siswa::create([
             'email' => $request->email,
             'nama_lengkap' => $request->nama_lengkap,
             'kelas' => $request->kelas,
@@ -51,8 +51,26 @@ class RegisterController extends Controller
 
         // Redirect berdasarkan siapa yang melakukan register
         if (auth()->guard('admin')->check()) {
-            // Jika yang register adalah admin, redirect ke dashboard admin
-            return redirect()->route('admin.dashboard')->with(['success' => 'Siswa berhasil ditambahkan!']);
+            // Jika yang register adalah admin, catat aktivitas penambahan siswa
+            try {
+                $admin = auth()->guard('admin')->user();
+                \App\Models\ActivityLog::create([
+                    'admin_email' => $admin?->email ?? 'unknown',
+                    'admin_name' => $admin?->nama_lengkap ?? $admin?->name ?? null,
+                    'action' => 'create_student',
+                    'entity_type' => 'siswa',
+                    'entity_id' => (string)$student->email,
+                    'notes' => 'Admin menambahkan siswa baru',
+                    'meta_before' => null,
+                    'meta_after' => $student->toArray(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                ]);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Failed to write activity log (register student): '.$e->getMessage());
+            }
+            // Redirect ke manajemen siswa agar langsung terlihat
+            return redirect()->route('admin.students')->with(['success' => 'Siswa berhasil ditambahkan!']);
         } else {
             // Jika yang register adalah siswa, redirect ke halaman login
             return redirect('/')->with(['success' => 'Registrasi berhasil! Silakan login dengan akun Anda.']);

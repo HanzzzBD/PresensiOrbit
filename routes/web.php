@@ -24,17 +24,17 @@ Route::middleware(['guest.siswa'])->group(function(){
 Route::middleware(['auth.siswa'])->group(function(){
     Route::get('/dashboard', [DashboardController::class, 'index'] )->name('index');
     Route::get('/proseslogout', [AuthController::class, 'proseslogout'])->name('siswa.logout');
-    
+
     // Presensi routes
     Route::get('/presensi', [PresensiController::class, 'index'])->name('presensi.index');
     Route::get('/check-status', [PresensiController::class, 'checkStatus'])->name('presensi.check-status');
     Route::post('/check-location', [PresensiController::class, 'checkLocation'])->name('presensi.check-location');
     Route::post('/submit-presensi', [PresensiController::class, 'submit'])->name('presensi.submit');
-    
+
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    
+
     // Riwayat Presensi routes
     Route::get('/riwayat-presensi', [RiwayatPresensiController::class, 'index'])->name('riwayat-presensi.index');
 });
@@ -70,4 +70,8 @@ Route::prefix('admin')->middleware(['auth.admin'])->group(function(){
     Route::post('/reset/day/{action}', [AdminController::class, 'resetPresensiDay'])->name('admin.reset.day');
     Route::post('/reset/week/{action}', [AdminController::class, 'resetPresensiWeek'])->name('admin.reset.week');
     Route::post('/reset-all-to-zero', [AdminController::class, 'resetAllPresensiToZero'])->name('admin.reset.all-to-zero');
+
+    // Reset logs
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('admin.activity-logs');
+    Route::get('/reset-logs', [AdminController::class, 'resetLogs'])->name('admin.reset-logs');
 });

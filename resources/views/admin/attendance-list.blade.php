@@ -23,14 +23,14 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="date">Tanggal</label>
-                                    <input type="date" class="form-control" id="date" name="date" 
+                                    <input type="date" class="form-control" id="date" name="date"
                                            value="{{ request('date') }}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="search">Cari Nama Siswa</label>
-                                    <input type="text" class="form-control" id="search" name="search" 
+                                    <input type="text" class="form-control" id="search" name="search"
                                            value="{{ request('search') }}" placeholder="Masukkan nama siswa...">
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
                     </form>
                 </div>
@@ -89,7 +89,7 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="tidak_hadir_date">Tanggal</label>
-                                    <input type="date" class="form-control" id="tidak_hadir_date" name="date" 
+                                    <input type="date" class="form-control" id="tidak_hadir_date" name="date"
                                            value="{{ request('date', date('Y-m-d')) }}" required>
                                 </div>
                             </div>
@@ -178,7 +178,13 @@
                                         <td>{{ $attendance->siswa->divisi ?? '-' }}</td>
                                         <td>{{ $attendance->date->format('d/m/Y') }}</td>
                                         <td>{{ $attendance->time ?? '-' }}</td>
-                                        <td>{{ isset($attendance->distance_meters) ? $attendance->distance_meters : '-' }}</td>
+                                        <td>
+                                            @if(isset($attendance->distance_meters) && $attendance->distance_meters !== null)
+                                                {{ number_format($attendance->distance_meters, 2) }} m
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td>
                                             @if($attendance->status == 'hadir')
                                                 <span class="badge badge-success">Hadir</span>
@@ -241,13 +247,13 @@ function exportData() {
     const date = urlParams.get('date') || '';
     const search = urlParams.get('search') || '';
     const status = urlParams.get('status') || '';
-    
+
     // Create export URL
     let exportUrl = '{{ route("admin.export-attendance") }}?';
     if (date) exportUrl += `date=${date}&`;
     if (search) exportUrl += `search=${search}&`;
     if (status) exportUrl += `status=${status}&`;
-    
+
     // Open in new window/tab
     window.open(exportUrl, '_blank');
 }
@@ -255,7 +261,7 @@ function exportData() {
 function markTidakHadir() {
     const form = document.getElementById('markTidakHadirForm');
     const formData = new FormData(form);
-    
+
     fetch('{{ route("admin.mark-tidak-hadir") }}', {
         method: 'POST',
         headers: {
@@ -285,12 +291,12 @@ function markTidakHadir() {
 function markHadir() {
     const email = document.getElementById('tidak_hadir_email').value;
     const date = document.getElementById('tidak_hadir_date').value;
-    
+
     if (!email || !date) {
         alert('Pilih siswa dan tanggal terlebih dahulu');
         return;
     }
-    
+
     fetch('{{ route("admin.mark-hadir") }}', {
         method: 'POST',
         headers: {
@@ -319,7 +325,7 @@ function markHadir() {
 
 function changeStatus(email, date, status) {
     const url = status === 'tidak_hadir' ? '{{ route("admin.mark-tidak-hadir") }}' : '{{ route("admin.mark-hadir") }}';
-    
+
     fetch(url, {
         method: 'POST',
         headers: {
@@ -350,7 +356,7 @@ function changeStatus(email, date, status) {
 $(document).ready(function() {
     // Disable client-side pagination to avoid conflict with server-side pagination
     // Keep only sorting if needed by removing DataTable initialization
-    
+
     // Handle form submission
     document.getElementById('markTidakHadirForm').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -358,4 +364,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endsection 
+@endsection

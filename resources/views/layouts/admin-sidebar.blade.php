@@ -59,7 +59,15 @@
         </a>
     </li>
 
-    <!-- Nav Item - Reset Presensi 
+    <!-- Nav Item - Riwayat Aktivitas Admin -->
+    <li class="nav-item {{ request()->routeIs('admin.activity-logs') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('admin.activity-logs') }}">
+            <i class="fas fa-fw fa-history"></i>
+            <span>Riwayat Aktivitas</span>
+        </a>
+    </li>
+
+    <!-- Nav Item - Reset Presensi
     <li class="nav-item">
         <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReset" aria-expanded="false" aria-controls="collapseReset">
             <i class="fas fa-fw fa-undo"></i>
@@ -83,7 +91,7 @@
         </div>
     </li>
 --> <hr class="sidebar-divider">
- 
+
     <div class="sidebar-heading">
         Manajemen Akun
     </div>
@@ -112,7 +120,7 @@
         Manajemen Sistem
     </div>
 
-     Nav Item - Manajemen Siswa 
+     Nav Item - Manajemen Siswa
     <li class="nav-item {{ request()->routeIs('admin.students.*') ? 'active' : '' }}">
         <a class="nav-link" href="#">
             <i class="fas fa-fw fa-users"></i>
@@ -120,9 +128,9 @@
         </a>
     </li>
 
-     Admin Management (Super Admin Only) 
+     Admin Management (Super Admin Only)
     @if(Auth::guard('admin')->user()->isSuperAdmin())
-     Nav Item - Manajemen Admin 
+     Nav Item - Manajemen Admin
     <li class="nav-item {{ request()->routeIs('admin.admins.*') ? 'active' : '' }}">
         <a class="nav-link" href="#">
             <i class="fas fa-fw fa-user-shield"></i>
@@ -131,7 +139,7 @@
     </li>
     @endif
 
-     Nav Item - Laporan 
+     Nav Item - Laporan
     <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
         <a class="nav-link" href="#">
             <i class="fas fa-fw fa-chart-bar"></i>
@@ -154,4 +162,4 @@
         <p class="text-center mb-2"><small>Role: {{ Auth::guard('admin')->user()->role }}</small></p>
     </div>
 
-</ul> 
+</ul>

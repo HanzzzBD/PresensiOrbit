@@ -176,23 +176,7 @@
                                 window.ProfilePage.init({ input: input, preview: preview, hiddenRemove: hiddenRemove, btnChange: btnChange, btnPick: btnPick, btnRemove: btnRemove, defaultAvatar: defaultAvatar, currentAvatar: currentAvatar });
                             }
 
-                            if(btnRemove){
-                                btnRemove.addEventListener('click', function(){
-                                    var isActive = this.classList.contains('active');
-                                    if(!isActive){
-                                        preview.src = defaultAvatar;
-                                        hiddenRemove.value = '1';
-                                        if(input) input.value = '';
-                                        this.classList.add('active');
-                                        this.innerHTML = '<i class="fas fa-undo mr-1"></i>Batal Hapus';
-                                    } else {
-                                        preview.src = currentAvatar;
-                                        hiddenRemove.value = '0';
-                                        this.classList.remove('active');
-                                        this.innerHTML = '<i class="fas fa-trash mr-1"></i>Hapus';
-                                    }
-                                });
-                            }
+                            // Remove duplicate event listener - already handled in ProfilePage.init()
 
                             if(window.ProfilePage){ window.ProfilePage.bindCropper(); }
 
