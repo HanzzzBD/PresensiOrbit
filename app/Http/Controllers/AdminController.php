@@ -570,33 +570,6 @@ class AdminController extends Controller
      * Week definition aligned with summary (Thu–Wed).
      * Optional query params: start_date, end_date to override range.
      */
-    public function resetPresensiWeek(string $action, Request $request)
-    {
-        $allowedActions = ['hadir', 'tidak_hadir', 'belum_hadir'];
-        if (!in_array($action, $allowedActions, true)) {
-            return redirect()->back()->with('error', 'Aksi reset tidak valid');
-        }
-
-        $start = $request->get('start_date');
-        $end = $request->get('end_date');
-
-        if ($start && $end) {
-            $startDate = Carbon::parse($start);
-            $endDate = Carbon::parse($end);
-        } else {
-            // Use Thursday to Wednesday week window to match reporting
-            $startDate = Carbon::now()->startOfWeek(Carbon::THURSDAY);
-            $endDate = Carbon::now()->endOfWeek(Carbon::WEDNESDAY);
-        }
-
-        try {
-            $this->applyResetForRange($action, $startDate, $endDate);
-            return redirect()->back()->with('success', "Reset presensi minggu berhasil ({$startDate->toDateString()} s/d {$endDate->toDateString()}): {$action}");
-        } catch (\Throwable $e) {
-            Log::error('Error resetPresensiWeek: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Gagal mereset presensi mingguan: ' . $e->getMessage());
-        }
-    }
 
     /**
      * Apply reset action for all students within a date range inclusive.
@@ -729,3 +702,8 @@ class AdminController extends Controller
         return $isValid;
     }
 }
+
+
+
+
+
