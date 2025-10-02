@@ -3,7 +3,17 @@
 @section('content')
 <div class="container-fluid">
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Ringkasan Presensi Siswa</h1>
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Ringkasan Presensi Siswa</h1>
+            <p class="text-muted small mb-0">
+                @if(request('start_date') && request('end_date'))
+                    Menampilkan data dari {{ \Carbon\Carbon::parse(request('start_date'))->format('d/m/Y') }}
+                    sampai {{ \Carbon\Carbon::parse(request('end_date'))->format('d/m/Y') }}
+                @else
+                    Menampilkan seluruh data presensi yang tersedia
+                @endif
+            </p>
+        </div>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
         </a>
@@ -18,13 +28,13 @@
             <form method="GET" action="{{ route('admin.student-attendance-summary') }}" class="row">
                 <div class="col-md-3">
                     <label for="start_date">Tanggal Mulai</label>
-                    <input type="date" class="form-control" id="start_date" name="start_date" 
-                           value="{{ request('start_date', now()->startOfMonth()->toDateString()) }}">
+                    <input type="date" class="form-control" id="start_date" name="start_date"
+                           value="{{ request('start_date') }}" placeholder="Kosongkan untuk semua data">
                 </div>
                 <div class="col-md-3">
                     <label for="end_date">Tanggal Akhir</label>
-                    <input type="date" class="form-control" id="end_date" name="end_date" 
-                           value="{{ request('end_date', now()->toDateString()) }}">
+                    <input type="date" class="form-control" id="end_date" name="end_date"
+                           value="{{ request('end_date') }}" placeholder="Kosongkan untuk semua data">
                 </div>
                 <div class="col-md-2">
                     <label for="kelas">Kelas</label>
@@ -39,7 +49,7 @@
                 </div>
                 <div class="col-md-2">
                     <label for="search">Cari Siswa</label>
-                    <input type="text" class="form-control" id="search" name="search" 
+                    <input type="text" class="form-control" id="search" name="search"
                            value="{{ request('search') }}" placeholder="Nama siswa...">
                 </div>
                 <div class="col-md-2">
@@ -149,7 +159,7 @@
                             <th>Divisi</th>
                             <th>Hadir</th>
                             <th>Tidak Hadir</th>
-                            
+
                         </tr>
                     </thead>
                     <tbody>
@@ -173,11 +183,11 @@
                                 <
                                 <td>
                                     <div class="progress" style="height: 20px;">
-                                        <div class="progress-bar js-progress-width {{ $studentData['attendance_percentage'] >= 80 ? 'bg-success' : ($studentData['attendance_percentage'] >= 50 ? 'bg-warning' : 'bg-danger') }}" 
-                                             role="progressbar" 
+                                        <div class="progress-bar js-progress-width {{ $studentData['attendance_percentage'] >= 80 ? 'bg-success' : ($studentData['attendance_percentage'] >= 50 ? 'bg-warning' : 'bg-danger') }}"
+                                             role="progressbar"
                                              data-width="{{ (int) $studentData['attendance_percentage'] }}"
-                                             aria-valuenow="{{ $studentData['attendance_percentage'] }}" 
-                                             aria-valuemin="0" 
+                                             aria-valuenow="{{ $studentData['attendance_percentage'] }}"
+                                             aria-valuemin="0"
                                              aria-valuemax="100">
                                             {{ (int) $studentData['attendance_percentage'] }}%
                                         </div>
@@ -222,4 +232,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-@endsection 
+@endsection

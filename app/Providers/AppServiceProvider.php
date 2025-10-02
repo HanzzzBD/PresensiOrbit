@@ -24,9 +24,12 @@ class AppServiceProvider extends ServiceProvider
         // Use Bootstrap pagination views
         Paginator::useBootstrap();
 
+
         // Force HTTPS if request comes from Cloudflare (Flexible SSL)
         if (request()->header('X-Forwarded-Proto') === 'https') {
             URL::forceScheme('https');
         }
+        // Ensure PHP runtime timezone aligns with application timezone
+        \date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
     }
 }

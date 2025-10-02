@@ -295,10 +295,26 @@ class AdminController extends Controller
         ]);
 
         $location = Location::first();
+        $before = $location ? $location->toArray() : null;
         if ($location) {
             $location->update($request->all());
         } else {
             Location::create($request->all());
+        }
+
+        try {
+            $afterLocation = Location::first();
+            $this->logActivity(
+                request: $request,
+                action: 'update_location',
+                entityType: 'location',
+                entityId: (string)($afterLocation?->id ?? ''),
+                notes: 'Admin memperbarui pengaturan lokasi',
+                metaBefore: $before,
+                metaAfter: $afterLocation?->toArray()
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write activity log (updateLocation): '.$e->getMessage());
         }
 
         return redirect()->back()->with('success', 'Pengaturan lokasi berhasil diperbarui');
@@ -367,9 +383,14 @@ class AdminController extends Controller
     public function studentAttendanceSummary(Request $request)
     {
         $query = siswa::with(['presensi' => function($q) use ($request) {
-            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            $endDate = $request->get('end_date', now()->toDateString());
-            $q->whereBetween('date', [$startDate, $endDate]);
+            // Jika ada filter tanggal dari request, gunakan itu
+            // Jika tidak ada, tampilkan seluruh data presensi (tidak ada filter tanggal)
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = $request->get('start_date');
+                $endDate = $request->get('end_date');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            }
+            // Jika tidak ada filter tanggal, tampilkan semua data presensi
         }]);
 
         // Filter by student name
@@ -386,8 +407,24 @@ class AdminController extends Controller
 
         // Calculate attendance statistics for each student
         $studentsWithStats = $students->map(function ($student) use ($request) {
-            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            $endDate = $request->get('end_date', now()->toDateString());
+            // Jika ada filter tanggal, gunakan itu. Jika tidak, gunakan seluruh data
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = $request->get('start_date');
+                $endDate = $request->get('end_date');
+            } else {
+                // Gunakan seluruh rentang data presensi yang ada
+                $firstPresensi = Presensi::orderBy('date', 'asc')->first();
+                $lastPresensi = Presensi::orderBy('date', 'desc')->first();
+
+                if ($firstPresensi && $lastPresensi) {
+                    $startDate = $firstPresensi->date;
+                    $endDate = $lastPresensi->date;
+                } else {
+                    // Jika tidak ada data presensi sama sekali, gunakan bulan ini sebagai fallback
+                    $startDate = now()->startOfMonth()->toDateString();
+                    $endDate = now()->toDateString();
+                }
+            }
 
             // Calendar weeks in range (unchanged display)
             $start = \Carbon\Carbon::parse($startDate)->startOfWeek(\Carbon\Carbon::THURSDAY);
@@ -487,8 +524,23 @@ class AdminController extends Controller
         $request->validate([
             'email' => 'required|email|exists:siswa,email',
         ]);
-
+        $student = siswa::where('email', $request->email)->first();
+        $before = $student ? $student->toArray() : null;
         siswa::where('email', $request->email)->delete();
+
+        try {
+            $this->logActivity(
+                request: $request,
+                action: 'delete_student',
+                entityType: 'siswa',
+                entityId: (string)($before['email'] ?? ''),
+                notes: 'Admin menghapus data siswa',
+                metaBefore: $before,
+                metaAfter: null
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write activity log (deleteStudent): '.$e->getMessage());
+        }
 
         return redirect()->back()->with('success', 'Siswa berhasil dihapus');
     }
@@ -513,6 +565,7 @@ class AdminController extends Controller
         ]);
 
         $student = siswa::where('email', $email)->firstOrFail();
+        $before = $student->toArray();
 
         $data = $request->only(['nama_lengkap', 'email', 'kelas', 'divisi', 'gender']);
 
@@ -528,6 +581,22 @@ class AdminController extends Controller
         }
 
         $student->update($data);
+
+        try {
+            $after = $student->fresh()?->toArray();
+            [$diffBefore, $diffAfter] = $this->onlyChangedFields($before, $after, ['password','remember_token','avatar']);
+            $this->logActivity(
+                request: $request,
+                action: 'update_student',
+                entityType: 'siswa',
+                entityId: (string)$student->email,
+                notes: 'Admin memperbarui data siswa',
+                metaBefore: $diffBefore,
+                metaAfter: $diffAfter
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write activity log (updateStudent): '.$e->getMessage());
+        }
 
         return redirect()->route('admin.students')->with('success', 'Data siswa berhasil diperbarui');
     }
@@ -551,12 +620,16 @@ class AdminController extends Controller
             if ($start && $end) {
                 $startDate = Carbon::parse($start);
                 $endDate = Carbon::parse($end);
+                $affectedBefore = Presensi::whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])->count();
                 $this->applyResetForRange($action, $startDate, $endDate);
+                $affectedAfter = Presensi::whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])->count();
+                $this->logReset($request, $action === 'belum_hadir' ? 'reset_range' : 'reset_range', $startDate, $endDate, max($affectedBefore, $affectedAfter));
                 return redirect()->back()->with('success', "Reset presensi (rentang hari) berhasil ({$startDate->toDateString()} s/d {$endDate->toDateString()}): {$action}");
             }
 
             $date = $request->get('date', now()->toDateString());
             $this->applyResetForRange($action, Carbon::parse($date), Carbon::parse($date));
+            $this->logReset($request, 'reset_day', Carbon::parse($date), Carbon::parse($date));
             return redirect()->back()->with('success', "Reset presensi hari {$date} berhasil: {$action}");
         } catch (\Throwable $e) {
             Log::error('Error resetPresensiDay: ' . $e->getMessage());
@@ -662,12 +735,14 @@ class AdminController extends Controller
 
                 // Delete records within the specified range
                 $deletedCount = Presensi::whereBetween('date', [$start->toDateString(), $end->toDateString()])->delete();
+                $this->logReset($request, 'reset_range', $start, $end, $deletedCount, 'reset_all_to_zero (range)');
 
                 return redirect()->back()->with('success', "Berhasil menghapus {$deletedCount} data presensi dari {$start->toDateString()} sampai {$end->toDateString()}. Data presensi telah direset menjadi 0.");
             } else {
                 // Delete all attendance records
                 $deletedCount = Presensi::count();
                 Presensi::truncate();
+                $this->logReset($request, 'reset_all', null, null, $deletedCount, 'reset_all_to_zero');
 
                 return redirect()->back()->with('success', "Berhasil menghapus semua data presensi ({$deletedCount} records). Data presensi telah direset menjadi 0.");
             }
@@ -675,6 +750,124 @@ class AdminController extends Controller
             Log::error('Error resetAllPresensiToZero: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Gagal mereset data presensi: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Write reset log entry for transparency
+     */
+    private function logReset(Request $request, string $action, ?Carbon $startDate = null, ?Carbon $endDate = null, int $affected = 0, ?string $notes = null): void
+    {
+        try {
+            $admin = Auth::guard('admin')->user();
+            \App\Models\ActivityLog::create([
+                'admin_email' => $admin?->email ?? 'unknown',
+                'admin_name' => $admin?->nama_lengkap ?? $admin?->name ?? null,
+                'action' => $action,
+                'entity_type' => 'reset',
+                'entity_id' => null,
+                'notes' => $notes,
+                'meta_before' => [
+                    'start_date' => $startDate?->toDateString(),
+                    'end_date' => $endDate?->toDateString(),
+                ],
+                'meta_after' => [
+                    'affected_records' => $affected,
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write reset log: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Write generic admin activity log entry
+     */
+    private function logActivity(Request $request, string $action, ?string $entityType = null, ?string $entityId = null, ?string $notes = null, $metaBefore = null, $metaAfter = null): void
+    {
+        try {
+            $admin = Auth::guard('admin')->user();
+            \App\Models\ActivityLog::create([
+                'admin_email' => $admin?->email ?? 'unknown',
+                'admin_name' => $admin?->nama_lengkap ?? $admin?->name ?? null,
+                'action' => $action,
+                'entity_type' => $entityType,
+                'entity_id' => $entityId,
+                'notes' => $notes,
+                'meta_before' => $metaBefore,
+                'meta_after' => $metaAfter,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to write activity log: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Return only changed fields between two associative arrays.
+     * Optionally ignore some keys.
+     */
+    private function onlyChangedFields(array $before, array $after, array $ignoreKeys = []): array
+    {
+        $ignored = array_flip($ignoreKeys);
+        $allKeys = array_unique(array_merge(array_keys($before), array_keys($after)));
+        $diffBefore = [];
+        $diffAfter = [];
+        foreach ($allKeys as $key) {
+            if (isset($ignored[$key])) {
+                continue;
+            }
+            $b = $before[$key] ?? null;
+            $a = $after[$key] ?? null;
+            if ($b != $a) {
+                $diffBefore[$key] = $b;
+                $diffAfter[$key] = $a;
+            }
+        }
+        return [$diffBefore, $diffAfter];
+    }
+
+    /**
+     * Show unified admin activity logs
+     */
+    public function activityLogs(Request $request)
+    {
+        $query = \App\Models\ActivityLog::query()->orderByDesc('created_at');
+
+        if ($request->filled('admin')) {
+            $query->where(function($q) use ($request){
+                $q->where('admin_email', 'like', '%'.$request->admin.'%')
+                  ->orWhere('admin_name', 'like', '%'.$request->admin.'%');
+            });
+        }
+
+        if ($request->filled('action')) {
+            $query->where('action', $request->action);
+        }
+
+        if ($request->filled('entity_type')) {
+            $query->where('entity_type', $request->entity_type);
+        }
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        $logs = $query->paginate(20)->withQueryString();
+        return view('admin.activity-logs', compact('logs'));
+    }
+
+    /**
+     * Show reset logs page
+     */
+    public function resetLogs(Request $request)
+    {
+        return redirect()->route('admin.activity-logs')->with('info', 'Riwayat reset digabung ke Riwayat Aktivitas.');
     }
 
     /**
