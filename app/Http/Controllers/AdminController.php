@@ -383,9 +383,14 @@ class AdminController extends Controller
     public function studentAttendanceSummary(Request $request)
     {
         $query = siswa::with(['presensi' => function($q) use ($request) {
-            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            $endDate = $request->get('end_date', now()->toDateString());
-            $q->whereBetween('date', [$startDate, $endDate]);
+            // Jika ada filter tanggal dari request, gunakan itu
+            // Jika tidak ada, tampilkan seluruh data presensi (tidak ada filter tanggal)
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = $request->get('start_date');
+                $endDate = $request->get('end_date');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            }
+            // Jika tidak ada filter tanggal, tampilkan semua data presensi
         }]);
 
         // Filter by student name
@@ -402,8 +407,24 @@ class AdminController extends Controller
 
         // Calculate attendance statistics for each student
         $studentsWithStats = $students->map(function ($student) use ($request) {
-            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            $endDate = $request->get('end_date', now()->toDateString());
+            // Jika ada filter tanggal, gunakan itu. Jika tidak, gunakan seluruh data
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = $request->get('start_date');
+                $endDate = $request->get('end_date');
+            } else {
+                // Gunakan seluruh rentang data presensi yang ada
+                $firstPresensi = Presensi::orderBy('date', 'asc')->first();
+                $lastPresensi = Presensi::orderBy('date', 'desc')->first();
+
+                if ($firstPresensi && $lastPresensi) {
+                    $startDate = $firstPresensi->date;
+                    $endDate = $lastPresensi->date;
+                } else {
+                    // Jika tidak ada data presensi sama sekali, gunakan bulan ini sebagai fallback
+                    $startDate = now()->startOfMonth()->toDateString();
+                    $endDate = now()->toDateString();
+                }
+            }
 
             // Calendar weeks in range (unchanged display)
             $start = \Carbon\Carbon::parse($startDate)->startOfWeek(\Carbon\Carbon::THURSDAY);
