@@ -20,7 +20,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Hadrian Rangga Ardiantara',
                 'username' => 'ledwinevalchein',
-                'password' => Hash::make('ORBIT_4_Presensi'),
+                'password' => Hash::make('ORBITPresensi'),
                 'role' => 'super_admin',
                 'is_active' => true,
             ]
@@ -30,7 +30,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Arif Maulana Syahbasyar',
                 'username' => 'arifmaulana',
-                'password' => Hash::make('ORBIT_4_Presensi'),
+                'password' => Hash::make('ORBITPresensi'),
                 'role' => 'super_admin',
                 'is_active' => true,
             ]
@@ -40,7 +40,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Ihsan',
                 'username' => 'ihsan',
-                'password' => Hash::make('ORBIT_4_Presensi'),
+                'password' => Hash::make('ORBITPresensi'),
                 'role' => 'super_admin',
                 'is_active' => true,
             ]
