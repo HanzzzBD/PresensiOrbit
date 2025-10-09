@@ -154,7 +154,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Check initial status
     checkStatus();
-    
+
     // Refresh status every 30 seconds
     setInterval(checkStatus, 30000);
 });
