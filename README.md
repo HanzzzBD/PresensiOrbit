@@ -1,61 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Presensi Orbit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi presensi internal organisasi berbasis web untuk anggota/siswa dan admin. Sistem memvalidasi lokasi presensi (radius), menyimpan riwayat, serta menyediakan panel admin untuk kontrol presensi, rekap, ekspor Excel, dan audit aktivitas.
 
-## About Laravel
+**Gambaran Besar**
+- Siswa login, melakukan presensi harian berbasis lokasi, melihat dashboard dan riwayat, serta mengelola profil.
+- Admin membuka/menutup presensi, mengatur lokasi & radius, melihat daftar presensi per tanggal, menandai hadir/tidak hadir, mengekspor Excel, melihat rekap, dan mengelola data siswa.
+- Aktivitas admin (perubahan lokasi, CRUD siswa, reset data) tercatat ke `activity_logs`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Fitur Utama**
+- Multi-guard auth untuk `siswa` dan `admin`.
+- Presensi berbasis lokasi dengan perhitungan jarak (Haversine).
+- Status presensi buka/tutup + auto tandai tidak hadir saat penutupan.
+- Riwayat presensi siswa dengan filter tanggal.
+- Panel admin: daftar presensi, rekap per siswa, manajemen siswa, pengaturan lokasi, ekspor Excel, reset data.
+- Log aktivitas admin untuk audit.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Teknologi**
+- Backend: Laravel 12, PHP ^8.2
+- Frontend: Blade, Tailwind CSS, Vite
+- Database: MySQL (default di `.env.example`)
+- Export: Maatwebsite Excel
+- Dev tooling: Laravel Pail, PHPUnit
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Struktur Direktori**
+- `app/Http/Controllers`: logic aplikasi (auth, presensi, admin).
+- `app/Models`: model data (`siswa`, `Admin`, `Presensi`, `Location`, `PresensiStatus`, `ActivityLog`).
+- `routes/web.php`: rute web (siswa + admin).
+- `database/migrations`: skema database.
+- `database/seeders`: data awal / contoh.
+- `resources/views`: Blade templates.
+- `public/`: entrypoint web.
 
-## Learning Laravel
+**Skema Data Inti**
+- `siswa`: akun anggota/siswa (email sebagai primary key).
+- `admins`: akun admin.
+- `presensi_new`: data presensi harian + koordinat + status.
+- `locations`: lokasi presensi + radius.
+- `presensi_status`: flag buka/tutup presensi.
+- `activity_logs`: audit aktivitas admin.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Instalasi Lokal**
+Prasyarat: PHP 8.2+, Composer, Node.js, MySQL.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1. `composer install`
+2. `npm install`
+3. `copy .env.example .env` lalu sesuaikan `DB_*`
+4. `php artisan key:generate`
+5. `php artisan migrate --seed`
+6. `php artisan storage:link`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Menjalankan Aplikasi**
+1. Mode terpisah: jalankan `php artisan serve` dan di terminal lain `npm run dev`.
+2. Mode terpadu: jalankan `composer run dev` (server, queue, pail, dan Vite).
 
-## Laravel Sponsors
+**Scripts**
+- `composer run dev` untuk menjalankan semua service dev sekaligus.
+- `composer run test` untuk menjalankan test.
+- `npm run dev` untuk Vite dev server.
+- `npm run build` untuk build asset.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Akun Contoh (Seeder)**
+Seeder menambahkan akun admin dan siswa contoh. Silakan buka `database/seeders` lalu ganti kredensial sebelum dipakai di lingkungan nyata.
 
-### Premium Partners
+**Docker (Opsional)**
+1. `docker-compose up -d --build`
+2. `docker-compose exec app composer install`
+3. `docker-compose exec app php artisan key:generate`
+4. `docker-compose exec app php artisan migrate --seed`
+5. `docker-compose exec app php artisan storage:link`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Aplikasi tersedia di `http://localhost:8008` sesuai `docker-compose.yml`.
 
-## Contributing
+**Konfigurasi Presensi**
+1. Login admin → menu pengaturan lokasi untuk set lokasi dan radius.
+2. Buka/tutup presensi dari dashboard admin.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Catatan**
+- File `siswa.sql` berisi dump data contoh; simpan di tempat aman bila digunakan untuk development.
+- Jika ingin mengganti nama proyek, ubah `APP_NAME` di `.env`.
