@@ -20,7 +20,7 @@
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet">
-    <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
+    <link rel="icon" href="{{ asset('assets/img/Logo_ORBIT.png') }}">
     @stack('styles')
 
 </head>

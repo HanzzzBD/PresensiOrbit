@@ -6,8 +6,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="description" content="Presensi Anggota ORBIT4 - SMK Negeri 4 Bandung">
+    <meta name="author" content="ORBIT SMKN 4 Bandung   ">
 
     <title>Orbit4 - Register</title>
 
@@ -44,8 +44,8 @@
                                         <h1 class="h4 text-gray-900 mb-4">Daftar Akun Presensi</h1>
                                     </div>
                                     <form class="user" action="/register" method="POST">
-                                        @csrf 
-                                        @php 
+                                        @csrf
+                                        @php
                                         $messagesuccess = Session::get('success');
                                         $messageerror = Session::get('error');
                                         @endphp
@@ -170,7 +170,7 @@
             }
         }
         if(sel){ sel.addEventListener('change', render); render(); }
-        
+
         // Divisi field handling
         var selDivisi = document.getElementById('exampleInputDivisi');
         var hintDivisi = document.getElementById('divisiSelectedHint');
@@ -192,4 +192,4 @@
 
 </body>
 
-</html> 
+</html>

@@ -6,9 +6,14 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
+    <meta name="description" content="Presensi Anggota ORBIT4 - SMK Negeri 4 Bandung">
+    <meta name="author" content="ORBIT SMKN 4 Bandung">
+ <!-- Open Graph / Facebook / Telegram -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ORBIT4">
+  <meta property="og:description" content="Presensi Anggota ORBIT4 - SMK Negeri 4 Bandung">
+  <meta property="og:image" content="Presensi Anggota ORBIT4 - SMK Negeri 4 Bandung">
+  <meta property="og:url" content="https://presensi.orbit4.cloud">
     <title>Orbit4 - Login</title>
 
     <!-- Custom fonts for this template-->
@@ -19,7 +24,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('assets/css/sb-admin-2.css') }}" rel="stylesheet">
-    <link rel="icon" href="{{ asset('assets/img/logo_ORBIT.png') }}">
+    <link rel="icon" href="{{ asset('assets/img/Logo_ORBIT.png') }}">
 </head>
 
 <body class="bg-gradient-primary">
@@ -44,8 +49,8 @@
                                         <h1 class="h4 text-gray-900 mb-4">Welcome To Presensi</h1>
                                     </div>
                                     <form class="user" action="/proseslogin" method="POST">
-                                        @csrf 
-                                        @php 
+                                        @csrf
+                                        @php
                                         $messagewarning = Session::get('warning');
                                         $messagesuccess = Session::get('success');
                                         @endphp
