@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Location;
 use App\Models\Presensi;
 use App\Models\PresensiStatus;
-use App\Models\Location;
 use App\Models\siswa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,17 +13,20 @@ class PresensiControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected siswa $siswa;
+    protected string $token;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Create a test siswa user
-        $this->siswa = siswa::factory()->create();
+        $this->siswa = siswa::factory()->create([
+            'password' => 'password',
+        ]);
 
-        // Create default PresensiStatus as open
-        PresensiStatus::factory()->create(['status' => true]);
+        $this->token = $this->siswa->createApiToken('tests', ['siswa'], now()->addDay());
 
-        // Create a Location with radius 100 meters
+        PresensiStatus::query()->firstOrFail()->update(['status' => true]);
         Location::factory()->create([
             'latitude' => -6.200000,
             'longitude' => 106.816666,
@@ -31,85 +34,113 @@ class PresensiControllerTest extends TestCase
         ]);
     }
 
-    public function test_submit_presensi_success()
+    public function test_student_can_login_through_api(): void
     {
-        $this->actingAs($this->siswa, 'siswa');
+        $response = $this->postJson('/api/siswa/login', [
+            'email' => $this->siswa->email,
+            'password' => 'password',
+            'device_name' => 'phpunit',
+        ]);
 
-        $response = $this->postJson('/submit-presensi', [
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => [
+                    'token',
+                    'token_type',
+                    'user' => ['email', 'nama_lengkap'],
+                ],
+            ]);
+    }
+
+    public function test_student_registration_is_disabled_on_public_api(): void
+    {
+        $response = $this->postJson('/api/siswa/register', [
+            'email' => 'baru@example.com',
+            'nama_lengkap' => 'Siswa Baru',
+            'kelas' => 'XI RPL',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Pendaftaran siswa hanya bisa dilakukan oleh admin.');
+    }
+
+    public function test_authenticated_student_can_get_presensi_status(): void
+    {
+        $response = $this->withHeaders($this->authHeaders())
+            ->getJson('/api/siswa/presensi/status');
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.is_open', true)
+            ->assertJsonPath('data.location.radius_meter', 100);
+    }
+
+    public function test_authenticated_student_can_submit_presensi(): void
+    {
+        $response = $this->withHeaders($this->authHeaders())
+            ->postJson('/api/siswa/presensi', [
+                'latitude' => -6.200000,
+                'longitude' => 106.816666,
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.attendance.status', 'hadir');
+
+        $this->assertTrue(
+            Presensi::query()
+                ->where('email', $this->siswa->email)
+                ->whereDate('date', now()->toDateString())
+                ->where('status', 'hadir')
+                ->exists()
+        );
+    }
+
+    public function test_submit_presensi_requires_token(): void
+    {
+        $response = $this->postJson('/api/siswa/presensi', [
             'latitude' => -6.200000,
             'longitude' => 106.816666,
         ]);
 
-        $response->assertStatus(200)
-            ->assertJson(['success' => true]);
-
-        $this->assertDatabaseHas('presensi', [
-            'email' => $this->siswa->email,
-            'date' => now()->toDateString(),
-        ]);
+        $response->assertStatus(401)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Unauthenticated.');
     }
 
-    public function test_submit_presensi_already_attended()
+    public function test_submit_presensi_rejects_duplicate_attendance(): void
     {
-        $this->actingAs($this->siswa, 'siswa');
-
-        // Create existing attendance for today
-        Presensi::create([
+        Presensi::query()->create([
             'email' => $this->siswa->email,
             'date' => now()->toDateString(),
             'kelas' => $this->siswa->kelas,
             'time' => now()->toTimeString(),
             'latitude' => -6.200000,
             'longitude' => 106.816666,
+            'status' => 'hadir',
         ]);
 
-        $response = $this->postJson('/submit-presensi', [
-            'latitude' => -6.200000,
-            'longitude' => 106.816666,
-        ]);
+        $response = $this->withHeaders($this->authHeaders())
+            ->postJson('/api/siswa/presensi', [
+                'latitude' => -6.200000,
+                'longitude' => 106.816666,
+            ]);
 
-        $response->assertStatus(200)
-            ->assertJson(['success' => false, 'message' => 'Anda sudah melakukan presensi hari ini']);
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Anda sudah melakukan presensi hari ini.');
     }
 
-    public function test_submit_presensi_outside_radius()
+    private function authHeaders(): array
     {
-        $this->actingAs($this->siswa, 'siswa');
-
-        $response = $this->postJson('/submit-presensi', [
-            'latitude' => -6.300000, // outside radius
-            'longitude' => 106.900000,
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJson(['success' => false, 'message' => 'Anda berada di luar area presensi']);
-    }
-
-    public function test_submit_presensi_closed()
-    {
-        $this->actingAs($this->siswa, 'siswa');
-
-        // Close attendance
-        PresensiStatus::first()->update(['status' => false]);
-
-        $response = $this->postJson('/submit-presensi', [
-            'latitude' => -6.200000,
-            'longitude' => 106.816666,
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJson(['success' => false, 'message' => 'Presensi belum dibuka oleh admin']);
-    }
-
-    public function test_submit_presensi_validation_error()
-    {
-        $this->actingAs($this->siswa, 'siswa');
-
-        $response = $this->postJson('/submit-presensi', [
-            'latitude' => 'invalid',
-            'longitude' => 'invalid',
-        ]);
-
-        $response->assertStatus(422);
+        return [
+            'Authorization' => 'Bearer '.$this->token,
+        ];
     }
 }

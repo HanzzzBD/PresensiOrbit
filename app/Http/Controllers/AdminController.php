@@ -73,7 +73,7 @@ class AdminController extends Controller
         }
     }
 
-    private function markAbsentStudentsAsTidakHadir()
+    protected function markAbsentStudentsAsTidakHadir()
     {
         $today = now()->toDateString();
 
@@ -640,14 +640,54 @@ class AdminController extends Controller
     /**
      * Reset presensi for the current week based on action.
      * Action: 'hadir' | 'tidak_hadir' | 'belum_hadir'
-     * Week definition aligned with summary (Thu–Wed).
+     * Week definition aligned with summary (Thursday-Wednesday).
      * Optional query params: start_date, end_date to override range.
      */
+    public function resetPresensiWeek(string $action, Request $request)
+    {
+        $allowedActions = ['hadir', 'tidak_hadir', 'belum_hadir'];
+        if (!in_array($action, $allowedActions, true)) {
+            return redirect()->back()->with('error', 'Aksi reset tidak valid');
+        }
+
+        try {
+            [$startDate, $endDate] = $this->resolveWeekRange($request);
+            $affectedBefore = Presensi::whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])->count();
+            $this->applyResetForRange($action, $startDate, $endDate);
+            $affectedAfter = Presensi::whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])->count();
+            $this->logReset($request, 'reset_range', $startDate, $endDate, max($affectedBefore, $affectedAfter), 'weekly reset');
+
+            return redirect()->back()->with(
+                'success',
+                "Reset presensi mingguan berhasil ({$startDate->toDateString()} s/d {$endDate->toDateString()}): {$action}"
+            );
+        } catch (\Throwable $e) {
+            Log::error('Error resetPresensiWeek: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Gagal mereset presensi mingguan: ' . $e->getMessage());
+        }
+    }
+
+    protected function resolveWeekRange(Request $request): array
+    {
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            return [
+                Carbon::parse($request->start_date),
+                Carbon::parse($request->end_date),
+            ];
+        }
+
+        $baseDate = Carbon::parse($request->get('date', now()->toDateString()));
+        $startDate = $baseDate->copy()->startOfWeek(Carbon::THURSDAY);
+        $endDate = $baseDate->copy()->endOfWeek(Carbon::WEDNESDAY);
+
+        return [$startDate, $endDate];
+    }
 
     /**
      * Apply reset action for all students within a date range inclusive.
      */
-    private function applyResetForRange(string $action, Carbon $startDate, Carbon $endDate): void
+    protected function applyResetForRange(string $action, Carbon $startDate, Carbon $endDate): void
     {
         if ($action === 'belum_hadir') {
             if ($startDate->isSameDay($endDate)) {
@@ -755,7 +795,7 @@ class AdminController extends Controller
     /**
      * Write reset log entry for transparency
      */
-    private function logReset(Request $request, string $action, ?Carbon $startDate = null, ?Carbon $endDate = null, int $affected = 0, ?string $notes = null): void
+    protected function logReset(Request $request, string $action, ?Carbon $startDate = null, ?Carbon $endDate = null, int $affected = 0, ?string $notes = null): void
     {
         try {
             $admin = Auth::guard('admin')->user();
@@ -784,7 +824,7 @@ class AdminController extends Controller
     /**
      * Write generic admin activity log entry
      */
-    private function logActivity(Request $request, string $action, ?string $entityType = null, ?string $entityId = null, ?string $notes = null, $metaBefore = null, $metaAfter = null): void
+    protected function logActivity(Request $request, string $action, ?string $entityType = null, ?string $entityId = null, ?string $notes = null, $metaBefore = null, $metaAfter = null): void
     {
         try {
             $admin = Auth::guard('admin')->user();
@@ -809,7 +849,7 @@ class AdminController extends Controller
      * Return only changed fields between two associative arrays.
      * Optionally ignore some keys.
      */
-    private function onlyChangedFields(array $before, array $after, array $ignoreKeys = []): array
+    protected function onlyChangedFields(array $before, array $after, array $ignoreKeys = []): array
     {
         $ignored = array_flip($ignoreKeys);
         $allKeys = array_unique(array_merge(array_keys($before), array_keys($after)));
@@ -873,7 +913,7 @@ class AdminController extends Controller
     /**
      * Verify admin password for critical operations
      */
-    private function verifyAdminPassword(Request $request): bool
+    protected function verifyAdminPassword(Request $request): bool
     {
         $password = $request->get('admin_password');
 

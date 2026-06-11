@@ -11,12 +11,16 @@ class RegisterController extends Controller
     public function showRegisterForm()
     {
         $isAdmin = auth()->guard('admin')->check();
+
         return view('auth.register', compact('isAdmin'));
     }
 
     public function register(Request $request)
     {
-        // Validasi input
+        if (!auth()->guard('admin')->check()) {
+            return redirect('/')->with('error', 'Akun siswa hanya bisa dibuat oleh admin.');
+        }
+
         $request->validate([
             'email' => 'required|email|unique:siswa,email',
             'nama_lengkap' => 'required|string|max:255',
@@ -37,7 +41,6 @@ class RegisterController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok',
         ]);
 
-        // Buat user baru
         $student = siswa::create([
             'email' => $request->email,
             'nama_lengkap' => $request->nama_lengkap,
@@ -49,31 +52,24 @@ class RegisterController extends Controller
             'remember_token' => '',
         ]);
 
-        // Redirect berdasarkan siapa yang melakukan register
-        if (auth()->guard('admin')->check()) {
-            // Jika yang register adalah admin, catat aktivitas penambahan siswa
-            try {
-                $admin = auth()->guard('admin')->user();
-                \App\Models\ActivityLog::create([
-                    'admin_email' => $admin?->email ?? 'unknown',
-                    'admin_name' => $admin?->nama_lengkap ?? $admin?->name ?? null,
-                    'action' => 'create_student',
-                    'entity_type' => 'siswa',
-                    'entity_id' => (string)$student->email,
-                    'notes' => 'Admin menambahkan siswa baru',
-                    'meta_before' => null,
-                    'meta_after' => $student->toArray(),
-                    'ip_address' => $request->ip(),
-                    'user_agent' => $request->userAgent(),
-                ]);
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Failed to write activity log (register student): '.$e->getMessage());
-            }
-            // Redirect ke manajemen siswa agar langsung terlihat
-            return redirect()->route('admin.students')->with(['success' => 'Siswa berhasil ditambahkan!']);
-        } else {
-            // Jika yang register adalah siswa, redirect ke halaman login
-            return redirect('/')->with(['success' => 'Registrasi berhasil! Silakan login dengan akun Anda.']);
+        try {
+            $admin = auth()->guard('admin')->user();
+            \App\Models\ActivityLog::create([
+                'admin_email' => $admin?->email ?? 'unknown',
+                'admin_name' => $admin?->nama_lengkap ?? $admin?->name ?? null,
+                'action' => 'create_student',
+                'entity_type' => 'siswa',
+                'entity_id' => (string) $student->email,
+                'notes' => 'Admin menambahkan siswa baru',
+                'meta_before' => null,
+                'meta_after' => $student->toArray(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Failed to write activity log (register student): '.$e->getMessage());
         }
+
+        return redirect()->route('admin.students')->with(['success' => 'Siswa berhasil ditambahkan!']);
     }
 }

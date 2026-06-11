@@ -1,0 +1,57 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Presensi Orbit</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="login-page">
+  <div class="login-shell">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Masuk ke Aplikasi</ion-card-title>
+        <ion-card-subtitle>Backend: {{ apiBaseUrl }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-segment [(ngModel)]="role" value="siswa">
+          <ion-segment-button value="siswa">
+            <ion-label>Siswa</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="admin">
+            <ion-label>Admin</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        <ion-note class="helper-note" color="medium">
+          {{ role === 'siswa' ? 'Akun siswa dibuat oleh admin, jadi user tinggal login.' : 'Gunakan akun admin untuk mengelola siswa dan presensi.' }}
+        </ion-note>
+
+        <ion-list lines="inset">
+          <ion-item *ngIf="role === 'siswa'">
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input [(ngModel)]="email" type="email" placeholder="nama@email.com"></ion-input>
+          </ion-item>
+
+          <ion-item *ngIf="role === 'admin'">
+            <ion-label position="stacked">Username</ion-label>
+            <ion-input [(ngModel)]="username" placeholder="admin-orbit"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Password</ion-label>
+            <ion-input [(ngModel)]="password" type="password" placeholder="Masukkan password"></ion-input>
+          </ion-item>
+        </ion-list>
+
+        <ion-text color="danger" *ngIf="errorMessage">
+          <p class="message-text">{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-button expand="block" size="large" [disabled]="isLoading" (click)="submit()">
+          <ion-spinner slot="start" *ngIf="isLoading"></ion-spinner>
+          Login {{ role === 'admin' ? 'Admin' : 'Siswa' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,181 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Dashboard Admin</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">Logout</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="admin-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell" *ngIf="!isLoading; else loadingState">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Kontrol Presensi</ion-card-title>
+        <ion-card-subtitle>
+          {{ dashboard?.status?.is_open ? 'Presensi sedang dibuka' : 'Presensi sedang ditutup' }}
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="stat-grid">
+          <div class="stat-box accent-orange">
+            <span>Total Siswa</span>
+            <strong>{{ dashboard?.summary?.total_siswa ?? 0 }}</strong>
+          </div>
+          <div class="stat-box accent-blue">
+            <span>Absen Hari Ini</span>
+            <strong>{{ dashboard?.summary?.today_attendance ?? 0 }}</strong>
+          </div>
+          <div class="stat-box accent-green">
+            <span>Hadir</span>
+            <strong>{{ dashboard?.summary?.today_hadir ?? 0 }}</strong>
+          </div>
+          <div class="stat-box accent-red">
+            <span>Tidak Hadir</span>
+            <strong>{{ dashboard?.summary?.today_tidak_hadir ?? 0 }}</strong>
+          </div>
+        </div>
+
+        <ion-note color="medium" class="location-note">
+          Lokasi aktif:
+          {{ dashboard?.location?.name || 'Belum diatur' }}
+          <span *ngIf="dashboard?.location?.radius_meter"> · Radius {{ dashboard?.location?.radius_meter }} meter</span>
+        </ion-note>
+
+        <ion-text color="success" *ngIf="successMessage">
+          <p class="message-text">{{ successMessage }}</p>
+        </ion-text>
+        <ion-text color="danger" *ngIf="errorMessage">
+          <p class="message-text">{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-button expand="block" [disabled]="isTogglingStatus" (click)="toggleStatus()">
+          <ion-spinner slot="start" *ngIf="isTogglingStatus"></ion-spinner>
+          {{ dashboard?.status?.is_open ? 'Tutup Presensi' : 'Buka Presensi' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Tambah Akun Siswa</ion-card-title>
+        <ion-card-subtitle>Register siswa hanya dilakukan oleh admin.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="inset">
+          <ion-item>
+            <ion-label position="stacked">Nama Lengkap</ion-label>
+            <ion-input [(ngModel)]="studentForm.nama_lengkap" placeholder="Nama siswa"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input [(ngModel)]="studentForm.email" type="email" placeholder="siswa@email.com"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Kelas</ion-label>
+            <ion-input [(ngModel)]="studentForm.kelas" placeholder="Contoh: XII RPL 1"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Divisi</ion-label>
+            <ion-select [(ngModel)]="studentForm.divisi" interface="popover" placeholder="Pilih divisi">
+              <ion-select-option value="RPL">RPL</ion-select-option>
+              <ion-select-option value="TKJ">TKJ</ion-select-option>
+              <ion-select-option value="MM">MM</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">No. HP</ion-label>
+            <ion-input [(ngModel)]="studentForm.no_hp" type="tel" placeholder="08xxxxxxxxxx"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Gender</ion-label>
+            <ion-select [(ngModel)]="studentForm.gender" interface="popover" placeholder="Pilih gender">
+              <ion-select-option value="L">Laki-laki</ion-select-option>
+              <ion-select-option value="P">Perempuan</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Password</ion-label>
+            <ion-input [(ngModel)]="studentForm.password" type="password" placeholder="Minimal 6 karakter"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Konfirmasi Password</ion-label>
+            <ion-input
+              [(ngModel)]="studentForm.password_confirmation"
+              type="password"
+              placeholder="Ulangi password"
+            ></ion-input>
+          </ion-item>
+        </ion-list>
+
+        <ion-button
+          expand="block"
+          color="primary"
+          [disabled]="isCreatingStudent"
+          (click)="createStudent()"
+        >
+          <ion-spinner slot="start" *ngIf="isCreatingStudent"></ion-spinner>
+          Simpan Akun Siswa
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Siswa Terbaru</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full" *ngIf="students.length; else emptyStudents">
+          <ion-item *ngFor="let student of students">
+            <ion-label>
+              <h2>{{ student.nama_lengkap }}</h2>
+              <p>{{ student.email }} · {{ student.kelas }}</p>
+            </ion-label>
+            <ion-badge slot="end" color="primary">{{ student.divisi || 'Umum' }}</ion-badge>
+          </ion-item>
+        </ion-list>
+        <ng-template #emptyStudents>
+          <ion-note color="medium">Belum ada data siswa.</ion-note>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Aktivitas Admin</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full" *ngIf="logs.length; else emptyLogs">
+          <ion-item *ngFor="let log of logs">
+            <ion-label>
+              <h2>{{ log.action || 'aktivitas' }}</h2>
+              <p>{{ log.notes || 'Tidak ada catatan' }}</p>
+              <p>{{ log.admin_name || log.admin_email || 'Admin' }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        <ng-template #emptyLogs>
+          <ion-note color="medium">Belum ada log aktivitas.</ion-note>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Memuat dashboard admin...</p>
+    </div>
+  </ng-template>
+</ion-content>

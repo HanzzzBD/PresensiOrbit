@@ -1,0 +1,96 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Dashboard Siswa</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">Logout</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="student-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell" *ngIf="!isLoading; else loadingState">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ dashboard?.user?.nama_lengkap }}</ion-card-title>
+        <ion-card-subtitle>{{ dashboard?.user?.email }} · {{ dashboard?.user?.kelas }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span>Total Presensi</span>
+            <strong>{{ dashboard?.summary?.total_presensi }}</strong>
+          </div>
+          <div class="stat-box">
+            <span>Hari Ini</span>
+            <strong>{{ dashboard?.summary?.presensi_hari_ini }}</strong>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Status Presensi</ion-card-title>
+        <ion-card-subtitle>{{ presensiStatus?.location?.name || 'Lokasi belum diatur' }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Presensi: <strong>{{ presensiStatus?.is_open ? 'Dibuka' : 'Ditutup' }}</strong></p>
+        <p>Radius: <strong>{{ presensiStatus?.location?.radius_meter || 0 }} meter</strong></p>
+
+        <ion-text color="success" *ngIf="actionMessage">
+          <p class="message-text">{{ actionMessage }}</p>
+        </ion-text>
+        <ion-text color="medium" *ngIf="locationMessage">
+          <p class="message-text">{{ locationMessage }}</p>
+        </ion-text>
+        <ion-text color="danger" *ngIf="errorMessage">
+          <p class="message-text">{{ errorMessage }}</p>
+        </ion-text>
+
+        <div class="action-row">
+          <ion-button fill="outline" [disabled]="isCheckingLocation" (click)="checkLocation()">
+            <ion-spinner slot="start" *ngIf="isCheckingLocation"></ion-spinner>
+            Cek Lokasi
+          </ion-button>
+          <ion-button [disabled]="isSubmitting || !presensiStatus?.is_open" (click)="submitPresensi()">
+            <ion-spinner slot="start" *ngIf="isSubmitting"></ion-spinner>
+            Kirim Presensi
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Riwayat Singkat</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full" *ngIf="history.length; else emptyHistory">
+          <ion-item *ngFor="let item of history">
+            <ion-label>
+              <h2>{{ item.date }}</h2>
+              <p>{{ item.status }} · {{ item.time || 'Belum ada jam' }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="item.status === 'hadir' ? 'success' : 'warning'">
+              {{ item.status }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+        <ng-template #emptyHistory>
+          <ion-note color="medium">Belum ada riwayat presensi.</ion-note>
+        </ng-template>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Memuat dashboard siswa...</p>
+    </div>
+  </ng-template>
+</ion-content>

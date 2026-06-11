@@ -1,0 +1,51 @@
+.student-page {
+  --background: #f4f6fb;
+}
+
+.page-shell {
+  padding: 16px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-box {
+  background: #eef3ff;
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.stat-box span {
+  display: block;
+  font-size: 0.85rem;
+  color: #5c6580;
+}
+
+.stat-box strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.5rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.message-text {
+  margin: 8px 0;
+}
+
+.loading-state {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}

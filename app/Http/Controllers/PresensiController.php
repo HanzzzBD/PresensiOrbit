@@ -70,7 +70,7 @@ class PresensiController extends Controller
         // Check if already attended today
         $today = now()->toDateString();
         $existingAttendance = Presensi::where('email', Auth::guard('siswa')->user()->email)
-            ->where('date', $today)
+            ->whereDate('date', $today)
             ->first();
 
         if ($existingAttendance) {
@@ -123,3 +123,5 @@ class PresensiController extends Controller
         return $earthRadius * $c; // Distance in meters
     }
 }
+
+

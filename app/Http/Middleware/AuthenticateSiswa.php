@@ -18,6 +18,12 @@ class AuthenticateSiswa
     public function handle(Request $request, Closure $next)
     {
         if (!Auth::guard('siswa')->check()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
+
             return redirect('/');
         }
 

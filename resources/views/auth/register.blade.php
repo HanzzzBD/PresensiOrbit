@@ -41,9 +41,9 @@
                             <div class="col-lg-6">
                                 <div class="p-5">
                                     <div class="text-center">
-                                        <h1 class="h4 text-gray-900 mb-4">Daftar Akun Presensi</h1>
+                                        <h1 class="h4 text-gray-900 mb-4">Tambah Akun Siswa</h1>
                                     </div>
-                                    <form class="user" action="/register" method="POST">
+                                    <form class="user" action="{{ ($isAdmin ?? false) ? route('admin.register.post') : '/' }}" method="POST">
                                         @csrf
                                         @php
                                         $messagesuccess = Session::get('success');
@@ -193,3 +193,5 @@
 </body>
 
 </html>
+
+
